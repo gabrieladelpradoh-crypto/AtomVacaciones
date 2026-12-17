@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vacaciones del equipo</title>
+<meta name="claude:search" content="Calendario compartido de vacaciones del equipo por áreas. Cada persona elige su nombre y selecciona en el calendario los días que quiere pedir; cada persona tiene un punto de color, una gráfica muestra de qué día a qué día y cuántos días hábiles, una tabla avisa cuando varias personas coinciden o un área se queda sin gente, y el líder aprueba o rechaza cada solicitud. Parecido a un planificador de ausencias o PTO tracker.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--orange:#ff6a13;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#0c0c0c,#f1f1f1);--mute:light-dark(#646464,#9d9d9d);--line:light-dark(#e3e3e3,#2a2a2a);--soft:light-dark(#f5f5f5,#171717);--mint:#b8f5d0;--sel:#ffe2cf;--red:light-dark(#c0392b,#ff7b6b);--redbg:light-dark(#ffdcd8,#3d1513);--amb:light-dark(#6b5200,#ffd965);--ambbg:light-dark(#fff1bf,#3a3110)}
+:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.05;margin:0}
+h2{font-size:26px;margin-bottom:14px}h3{font-size:20px;margin-bottom:10px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.mute{color:var(--mute);margin:0}
+button,select{font:inherit;font-size:15px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;cursor:pointer}
+select{font-size:16px;width:100%}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+input{font:inherit;font-size:16px;width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:1px 9px;border-radius:99px;white-space:nowrap}
+.chip.pending,.chip.warn{background:var(--ambbg);color:var(--amb)}
+.chip.approved{background:var(--mint);color:#0c3a22}
+.chip.rejected,.chip.alert{background:var(--redbg);color:var(--red)}
+
+.chip.notified{background:light-dark(#dbe9ff,#132a4a);color:light-dark(#1b4d8c,#9cc4ff)}
+.flag-i{display:inline-block;width:16px;height:11px;vertical-align:-1px;margin-right:2px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.chip.ok{background:var(--mint);color:#0c3a22}
+.chip.csm{background:#ff6a13;color:#fff}
+.chip.info{background:#ffe2cf;color:#a63d00}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--orange);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end;justify-content:space-between;padding-block:30px 26px}
+header .logo{display:inline-block;background:#fff;border-radius:12px;padding:8px 14px;margin-bottom:14px;line-height:0}
+header .logo img{height:34px;width:auto}
+header h1{font-size:clamp(32px,5vw,50px);color:#fff}
+header p{margin:8px 0 0;max-width:54ch}
+.kpis{display:flex;gap:30px;flex-wrap:wrap}
+.kpi b{display:block;font:700 40px/1 "Space Grotesk",sans-serif}
+.kpi span{font-size:14px}
+#banner{display:none;background:var(--redbg);color:var(--red)}
+#banner .wrap{padding-block:12px;font-weight:600}
+#banner a{color:inherit}
+</style>
+<header><div class="wrap">
+  <div><span class="logo"><img src="data:image/png;base64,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" alt="Atom" width="119" height="34"></span><h1>Vacaciones del equipo</h1><p id="who">Elige tu nombre, toca el primer y el último día en el calendario y envía tu solicitud. CSM la aprueba su líder aquí mismo; las demás áreas solo notifican.</p></div>
+  <div class="kpis"><div class="kpi"><b id="k1">–</b><span>fuera hoy</span></div><div class="kpi"><b id="k2">–</b><span>por aprobar</span></div><div class="kpi"><b id="k4">–</b><span>notificaciones</span></div><div class="kpi"><b id="k3">–</b><span>alertas de cobertura</span></div></div>
+</div></header>
+<div id="banner" role="alert"><div class="wrap" id="bannerTxt"></div></div>
+
+<style>
+main{padding-block:28px 8px}
+.top{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:880px){.top{grid-template-columns:minmax(0,1fr)}}
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.calhead h2{margin:0;font-size:32px;text-transform:capitalize}
+.nav{display:flex;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow{font-size:13px;color:var(--mute);text-align:center;padding:2px 0}
+.day{position:relative;min-height:86px;border:1px solid var(--line);border-radius:10px;padding:6px 7px;text-align:left;display:flex;flex-direction:column;gap:3px;align-items:stretch;justify-content:flex-start}
+.day .n{font-weight:600;font-size:15px}
+.day.we{background:var(--soft);color:var(--mute)}
+.day .h{font-size:11px;line-height:1.2;color:var(--mute)}
+.day.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.day.in{background:var(--sel);border-color:var(--orange)}
+.day.alert{border:2px solid var(--red)}
+.day.warn{border:2px solid #d4a000}
+.day .flag{position:absolute;top:5px;right:6px;font:700 12px/18px Inter,sans-serif;width:18px;height:18px;border-radius:50%;text-align:center;background:var(--red);color:#fff}
+.day.warn .flag{background:#d4a000;color:#0c0c0c}
+.day.out{visibility:hidden}
+.dots{display:flex;flex-wrap:wrap;gap:3px;margin-top:auto}
+.dot{width:12px;height:12px;border-radius:50%;border:2.5px solid;display:inline-block}
+.dot.p{background:transparent!important}
+@media(max-width:600px){.day{min-height:58px;padding:4px}.day .h{display:none}.dot{width:9px;height:9px;border-width:2px}.calhead h2{font-size:24px}.day .flag{width:14px;height:14px;font-size:10px;line-height:14px}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:13px;color:var(--mute)}
+.legend b{color:var(--ink);font-weight:600;margin-right:2px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.hlist{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;font-size:14px}
+.hlist h3{font-size:17px;margin-bottom:8px}
+.hlist div{padding:5px 0;border-bottom:1px solid var(--line)}
+.hlist div b{display:inline-block;min-width:64px}
+.hlist span{margin-right:14px;white-space:nowrap}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.range{font:700 22px/1.2 "Space Grotesk",sans-serif;margin:0 0 12px}
+.nums{display:flex;gap:28px;margin-bottom:12px}
+.nums b{display:block;font:700 34px/1 "Space Grotesk",sans-serif}.nums span{font-size:13px;color:var(--mute)}
+.note{border-radius:10px;padding:8px 12px;font-size:14px;margin:0 0 10px}
+.note.warn{background:var(--ambbg);color:var(--amb)}.note.alert{background:var(--redbg);color:var(--red);font-weight:600}.note.info{background:var(--soft)}
+label{display:block;font-size:14px;font-weight:600;margin:0 0 4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.item{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item b{font-weight:600}.item small{color:var(--mute);font-size:13px;display:block}
+</style>
+<main class="wrap"><div class="top">
+  <section id="calsec">
+    <style>
+    #fx{display:none;background:var(--orange);color:#fff;border-radius:14px;padding:16px 20px;margin:16px 0 20px;gap:16px;align-items:center}
+    #fx b{font:700 20px/1.2 "Space Grotesk",sans-serif;display:block;margin-bottom:4px}
+    #fx p{margin:0;font-size:15px;line-height:1.5}
+    #fx svg{flex:none}
+    @media(max-width:600px){#fx svg{display:none}}
+    </style>
+    <div id="fx"><svg width="56" height="48" viewBox="0 0 70 56" aria-hidden="true"><g fill="#fff"><path d="M14 6l2.2 6.3L22 14l-5.8 1.7L14 22l-2.2-6.3L6 14l5.8-1.7z"/><path d="M52 4l1.6 4.4L58 10l-4.4 1.6L52 16l-1.6-4.4L46 10l4.4-1.6z" opacity=".8"/><path d="M40 30l2.6 7.4L50 40l-7.4 2.6L40 50l-2.6-7.4L30 40l7.4-2.6z"/><circle cx="62" cy="34" r="2"/><circle cx="26" cy="44" r="1.6" opacity=".8"/></g></svg>
+      <div><b>Felices fiestas y un próspero 2027</b><p>Gracias por todo lo que construimos juntos este año. Que estas fiestas vengan llenas de descanso y momentos con quienes más quieren, y que el 2027 les traiga éxito en el trabajo, salud y abundancia. Con cariño, POD de Educación y Retail.</p></div></div>
+    <div class="calhead"><h2 id="mt">diciembre 2026</h2><div class="nav"><button id="prev" aria-label="Mes anterior">←</button><button id="today">Hoy</button><button id="next" aria-label="Mes siguiente">→</button></div></div>
+    <div class="grid"><div class="dow">Lun</div><div class="dow">Mar</div><div class="dow">Mié</div><div class="dow">Jue</div><div class="dow">Vie</div><div class="dow">Sáb</div><div class="dow">Dom</div></div>
+    <div class="grid" id="cal" style="margin-top:4px"></div>
+    <div class="legend" id="legend"></div>
+    <div class="hlist" id="hlist"></div>
+  </section>
+  <aside>
+    <section class="card"><label for="person">¿Quién pide?</label><select id="person"></select></section>
+    <section class="card" id="form"><h3>Pide tus días</h3><p class="mute">Toca el primer día y luego el último en el calendario.</p></section>
+    <section class="card"><h3 id="mineT">Solicitudes</h3><div id="mine"><p class="mute">Cargando…</p></div></section>
+  </aside>
+</div></main>
+
+<style>
+.band{padding-block:24px}
+.axis,.gr{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:6px 18px;align-items:center}
+.gr{padding:12px 0;border-top:1px solid var(--line)}
+.gl b{font-weight:600}.gl small{color:var(--mute);font-size:13px;display:block}
+.acts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.acts button{min-height:36px;font-size:14px;padding:0 10px}
+.track{position:relative;height:30px;border-radius:8px;background:repeating-linear-gradient(90deg,var(--soft) 0 calc(100%/var(--d) - 1px),var(--line) calc(100%/var(--d) - 1px) calc(100%/var(--d)))}
+.bar{position:absolute;top:0;bottom:0;border-radius:8px;display:flex;align-items:center;padding:0 8px;font-size:13px;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap;border:2px solid}
+.bar.pending{background:transparent!important;border-style:dashed;color:var(--ink)}
+.bar.rejected{opacity:.3}
+.ticks{position:relative;height:20px;font-size:12px;color:var(--mute)}
+.ticks span{position:absolute;transform:translateX(-50%)}
+@media(max-width:600px){.axis,.gr{grid-template-columns:minmax(0,1fr)}.axis>div:first-child{display:none}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.alert td:first-child{box-shadow:inset 4px 0 0 var(--red)}
+tr.warn td:first-child{box-shadow:inset 4px 0 0 #d4a000}
+td small{display:block;color:var(--mute);font-size:13px}
+.sum{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:6px 0}
+.sbar{display:flex;height:22px;background:var(--soft);border-radius:6px;overflow:hidden}
+.sbar i{display:block;height:100%}
+.sum span:last-child{font-size:14px;color:var(--mute);white-space:nowrap}
+.area{font-size:13px;font-weight:600;color:var(--mute);margin:14px 0 2px}
+@media(max-width:600px){.sum{grid-template-columns:minmax(0,1fr) auto}.sum .sbar{grid-column:1/-1;order:3}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:880px){.two{grid-template-columns:minmax(0,1fr)}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;display:none;max-width:90vw;z-index:9}
+.levels{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px;font-size:14px;color:var(--mute)}
+.levels .chip{margin-right:8px}
+footer{padding:20px 0 40px;font-size:14px;color:var(--mute)}
+footer ul{margin:0;padding-left:20px;display:grid;gap:6px}
+footer b{color:var(--ink);font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}tr.alert td:first-child,tr.warn td:first-child{box-shadow:none}}
+</style>
+<section class="band" id="cobertura"><div class="wrap">
+  <h2>Coincidencias y cobertura</h2>
+  <p class="mute" style="margin-bottom:12px">Todos los días hábiles en que alguien sale: si coincide con otras personas, si un área se queda sin gente o con una sola persona, o si no coincide con nadie. Incluye solicitudes pendientes, aprobadas y notificadas.</p>
+  <div id="cov"><p class="mute">Cargando…</p></div>
+  <ul class="levels">
+    <li><span class="chip alert">Sin cobertura</span> Un área se queda sin nadie: CSM, Implementaciones, Onboarding, Soporte o Líder.</li>
+    <li><span class="chip warn">Cobertura mínima en CSM</span> En CSM solo queda una persona.</li>
+    <li><span class="chip csm">Coinciden en CSM</span> Salen dos o más personas de CSM al mismo tiempo.</li>
+    <li><span class="chip info">Coinciden entre áreas</span> Salen dos o más personas al mismo tiempo, de áreas distintas.</li>
+    <li><span class="chip ok">Sin coincidencias</span> Solo sale una persona y no coincide con nadie.</li>
+  </ul>
+</div></section>
+<section class="band"><div class="wrap"><h2 id="gt">Quién sale este mes</h2><div id="gantt"><p class="mute">Cargando…</p></div></div></section>
+<section class="band"><div class="wrap two">
+  <div><h2>Por aprobar</h2><div id="pend"><p class="mute">Cargando…</p></div></div>
+  <div><h2>Días por persona en 2027</h2><div id="sum"><p class="mute">Cargando…</p></div></div>
+</div></section>
+<footer><div class="wrap"><h3 style="font-size:17px;margin-bottom:8px;color:var(--ink)">Cómo leer el calendario</h3><ul>
+<li><b>Aprobaciones:</b> CSM pide aprobación de Cris; Líder, Implementaciones, Onboarding y Soporte solo notifican.</li>
+<li><b>Puntos de color:</b> relleno = aprobado o notificado · con contorno = pendiente.</li>
+<li><b>Borde rojo:</b> un área se queda sin nadie.</li>
+<li><b>Borde amarillo:</b> en CSM solo queda una persona.</li>
+<li><b>Feriados por país:</b> <span id="flags"></span>. Debajo del calendario está la lista de feriados del mes con su nombre. Estos feriados se tomaron de calendarios publicados en internet; si falta alguno o alguno no aplica en Atom, escríbele directamente a Gaby Cid y se corrige.</li>
+<li><b>Días hábiles:</b> lunes a viernes, sin contar los feriados del país de cada persona. El 24 y el 31 de diciembre Atom da medio día a toda la empresa, así que si los pides cuentan como medio día.</li>
+<li>Los días turísticos de Argentina para 2027 aún no se publican.</li>
+</ul></div></footer>
+<div id="toast" role="status"></div>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TEAM=[
+  {n:'Cris',cc:'EC',a:'Líder',c:'#0097a7'},
+  {n:'Dulce',cc:'MX',a:'CSM',c:'#e4572e'},{n:'Jesus',cc:'PE',a:'CSM',c:'#2e86de'},{n:'Mario',cc:'GT',a:'CSM',c:'#c99700'},{n:'Caro',cc:'AR',a:'CSM',c:'#d63384'},{n:'Gaby Cid',cc:'MX',a:'CSM',c:'#16a085'},
+  {n:'Dan',cc:'VE',a:'Implementaciones',c:'#8e44ad'},{n:'Raiti',cc:'NI',a:'Implementaciones',c:'#e67e22'},
+  {n:'Mariana',cc:'CO',a:'Onboarding',c:'#5f6bd8'},
+  {n:'Jorge Suyen',cc:'GT',a:'Soporte',c:'#2c9c4a'}];
+const AREAS=[...new Set(TEAM.map(p=>p.a))];
+const P=Object.fromEntries(TEAM.map(p=>[p.n,p]));
+const MEMBERS=a=>TEAM.filter(p=>p.a===a).map(p=>p.n);
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const MESC=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const H={
+  MX:{'2026-12-25':'Navidad','2027-01-01':'Año Nuevo','2027-02-01':'Día de la Constitución','2027-03-15':'Natalicio de Juárez','2027-05-01':'Día del Trabajo','2027-09-16':'Independencia','2027-11-15':'Revolución','2027-12-25':'Navidad'},
+  CO:{'2026-12-08':'Inmaculada Concepción','2026-12-25':'Navidad','2027-01-01':'Año Nuevo','2027-01-11':'Reyes Magos','2027-03-22':'San José','2027-03-25':'Jueves Santo','2027-03-26':'Viernes Santo','2027-05-01':'Día del Trabajo','2027-05-10':'Ascensión','2027-05-31':'Corpus Christi','2027-06-07':'Sagrado Corazón','2027-07-05':'San Pedro y San Pablo','2027-07-12':'Virgen de Chiquinquirá','2027-07-20':'Independencia','2027-08-07':'Batalla de Boyacá','2027-08-16':'Asunción','2027-10-18':'Día de la Raza','2027-11-01':'Todos los Santos','2027-11-15':'Independencia de Cartagena','2027-12-08':'Inmaculada Concepción','2027-12-25':'Navidad'},
+  AR:{'2026-12-08':'Inmaculada Concepción','2026-12-25':'Navidad','2027-01-01':'Año Nuevo','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-24':'Día de la Memoria','2027-03-25':'Jueves Santo (no laborable)','2027-03-26':'Viernes Santo','2027-04-02':'Malvinas','2027-05-01':'Día del Trabajador','2027-05-25':'Revolución de Mayo','2027-06-20':'Belgrano','2027-06-21':'Güemes','2027-07-09':'Independencia','2027-08-16':'San Martín','2027-10-11':'Diversidad Cultural','2027-11-20':'Soberanía Nacional','2027-12-08':'Inmaculada Concepción','2027-12-25':'Navidad'},
+  VE:{'2026-12-24':'Nochebuena','2026-12-25':'Navidad','2026-12-31':'Fin de año','2027-01-01':'Año Nuevo','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-25':'Jueves Santo','2027-03-26':'Viernes Santo','2027-04-19':'Declaración de Independencia','2027-05-01':'Día del Trabajador','2027-06-24':'Batalla de Carabobo','2027-07-05':'Independencia','2027-07-24':'Natalicio de Bolívar','2027-10-12':'Resistencia Indígena','2027-12-24':'Nochebuena','2027-12-25':'Navidad','2027-12-31':'Fin de año'},
+  PE:{'2026-12-08':'Inmaculada Concepción','2026-12-09':'Batalla de Ayacucho','2026-12-25':'Navidad','2027-01-01':'Año Nuevo','2027-03-25':'Jueves Santo','2027-03-26':'Viernes Santo','2027-05-01':'Día del Trabajo','2027-06-07':'Batalla de Arica','2027-06-29':'San Pedro y San Pablo','2027-07-23':'Fuerza Aérea','2027-07-28':'Fiestas Patrias','2027-07-29':'Fiestas Patrias','2027-08-06':'Batalla de Junín','2027-08-30':'Santa Rosa de Lima','2027-10-08':'Combate de Angamos','2027-11-01':'Todos los Santos','2027-12-08':'Inmaculada Concepción','2027-12-09':'Batalla de Ayacucho','2027-12-25':'Navidad'},
+  GT:{'2026-12-24':'Nochebuena (medio día)','2026-12-25':'Navidad','2026-12-31':'Fin de año (medio día)','2027-01-01':'Año Nuevo','2027-03-24':'Miércoles Santo (medio día)','2027-03-25':'Jueves Santo','2027-03-26':'Viernes Santo','2027-03-27':'Sábado Santo','2027-05-01':'Día del Trabajo','2027-06-30':'Día del Ejército','2027-09-15':'Independencia','2027-10-20':'Revolución de 1944','2027-11-01':'Todos los Santos','2027-12-24':'Nochebuena (medio día)','2027-12-25':'Navidad','2027-12-31':'Fin de año (medio día)'},
+  EC:{'2026-12-25':'Navidad','2027-01-01':'Año Nuevo','2027-02-08':'Carnaval','2027-02-09':'Carnaval','2027-03-26':'Viernes Santo','2027-04-30':'Día del Trabajo','2027-05-24':'Batalla de Pichincha','2027-08-09':'Primer Grito de Independencia','2027-10-08':'Independencia de Guayaquil','2027-11-01':'Día de los Difuntos','2027-11-02':'Independencia de Cuenca','2027-12-25':'Navidad'},
+  NI:{'2026-12-08':'Purísima Concepción','2026-12-25':'Navidad','2027-01-01':'Año Nuevo','2027-03-25':'Jueves Santo','2027-03-26':'Viernes Santo','2027-05-01':'Día del Trabajo','2027-05-30':'Día de las Madres','2027-07-19':'Revolución','2027-09-14':'Batalla de San Jacinto','2027-09-15':'Independencia','2027-12-08':'Purísima Concepción','2027-12-25':'Navidad'}};
+const HOLS={};for(const c in H)for(const k in H[c])(HOLS[k]=HOLS[k]||[]).push({c,t:H[c][k]});
+const HOL=H.MX;
+const STAT={pending:'Pendiente',approved:'Aprobado',rejected:'Rechazado',notified:'Notificado'};
+const NEEDS=n=>P[n]?.a==='CSM';
+const CN={MX:'México',CO:'Colombia',AR:'Argentina',VE:'Venezuela',PE:'Perú',GT:'Guatemala',NI:'Nicaragua',EC:'Ecuador'};
+const FL={MX:['v','#006847','#fff','#ce1126'],CO:['co'],AR:['h','#74acdf','#fff','#74acdf','#f6b40e'],VE:['h','#ffcc00','#00247d','#cf142b'],PE:['v','#d91023','#fff','#d91023'],GT:['v','#4997d0','#fff','#4997d0'],NI:['h','#0067c6','#fff','#0067c6'],EC:['co',1]};
+const flag=c=>{const f=FL[c];if(!f)return '';let b;if(f[0]==='co')b='<rect width="18" height="6" fill="#fcd116"/><rect y="6" width="18" height="3" fill="#003893"/><rect y="9" width="18" height="3" fill="#ce1126"/>'+(f[1]?'<circle cx="9" cy="6" r="2.2" fill="#8a5a2b"/>':'');else if(f[0]==='v')b=[1,2,3].map(i=>`<rect x="${(i-1)*6}" width="6" height="12" fill="${f[i]}"/>`).join('');else b=[1,2,3].map(i=>`<rect y="${(i-1)*4}" width="18" height="4" fill="${f[i]}"/>`).join('')+(f[4]?`<circle cx="9" cy="6" r="1.4" fill="${f[4]}"/>`:'');if(c==='MX')b+='<ellipse cx="9" cy="6" rx="2" ry="2.3" fill="#8a5a2b"/><path d="M6.6 7.4 Q9 10 11.4 7.4" fill="none" stroke="#4a7a2c" stroke-width=".9"/>';if(c==='VE')b+=[0,1,2,3,4,5,6,7].map(i=>{const t=Math.PI*(0.95-i*0.9/7);return `<circle cx="${(9+3.6*Math.cos(t)).toFixed(2)}" cy="${(7.6-3.6*Math.sin(t)).toFixed(2)}" r="0.55" fill="#fff"/>`}).join('');return `<svg class="flag-i" viewBox="0 0 18 12" role="img" aria-label="${CN[c]}">${b}</svg>`};
+const RX=/^\d{4}-\d{2}-\d{2}$/;
+
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const fmt=k=>{const d=parse(k);return d.getDate()+' '+MESC[d.getMonth()]};
+const fmtY=k=>{const d=parse(k);return d.getDate()+' '+MESC[d.getMonth()]+' '+d.getFullYear()};
+const isWork=k=>{const w=parse(k).getDay();return w>0&&w<6};
+const isOff=(k,cc)=>{const t=cc&&H[cc]&&H[cc][k];return !!t&&!/medio día/.test(t)};
+const HALF=k=>/-12-(24|31)$/.test(k);
+const workdays=(s,e,cc)=>{let n=0;for(let d=parse(s);key(d)<=e;d=addD(d,1)){const k=key(d);if(isWork(k)&&!isOff(k,cc))n+=HALF(k)?0.5:1}return n};
+const fN=x=>String(x).replace('.',',');
+const CC=n=>P[n]?.cc||'';
+const natural=(s,e)=>Math.round((parse(e)-parse(s))/864e5)+1;
+const fmtRange=(s,e)=>s===e?fmt(s):fmt(s)+' → '+fmt(e);
+
+const today=key(new Date());
+const MIN=new Date(2026,11,1),MAX=new Date(2027,11,1);
+let vm=new Date();vm=new Date(vm.getFullYear(),vm.getMonth(),1);if(vm<MIN)vm=MIN;if(vm>MAX)vm=MAX;
+const S={db:null,user:null,me:null,owner:false,leader:false,approver:null,apName:'',decAll:{},reqs:[],dec:{},start:null,end:null,ready:false,person:''};
+try{const v=localStorage.getItem('vac_person');if(v&&P[v])S.person=v}catch(e){}
+
+const color=n=>P[n]?.c||'#7f8c8d';
+const chip=(s,t)=>`<span class="chip ${s}">${t||STAT[s]}</span>`;
+const all=()=>S.reqs.map(r=>({...r,status:NEEDS(r.person)?(S.dec[r.id]?.status||'pending'):'notified'})).sort((a,b)=>a.start<b.start?-1:a.start>b.start?1:0);
+const active=()=>all().filter(r=>r.status!=='rejected');
+const clipDays=(r,a,b)=>{const s=r.start>a?r.start:a,e=r.end<b?r.end:b;return s<=e?workdays(s,e,CC(r.person)):0};
+
+/* Cobertura: analiza un día dado un conjunto de personas fuera */
+function dayIssues(off){
+  const out=[],empty=[],single=[];let level='';
+  const names=[...off.keys()];
+  if(names.length===TEAM.length)out.push({l:'alert',t:'Todo el equipo fuera'});
+  for(const a of AREAS){
+    const m=MEMBERS(a),o=m.filter(n=>off.has(n)),rest=m.filter(n=>!off.has(n));
+    if(!o.length)continue;
+    if(!rest.length){
+      empty.push(a);
+      out.push({l:'alert',t:a+' se queda sin gente'});
+    }else if(m.length>1&&rest.length===1){
+      single.push({a,who:rest[0]});
+      out.push(a==='CSM'?{l:'warn',t:'CSM queda solo con '+rest[0]}:{l:'info',t:a+' queda solo con '+rest[0]});
+    }else if(o.length>=2)out.push({l:'info',t:o.length+' de '+m.length+' de '+a+' fuera'});
+  }
+  if(out.some(x=>x.l==='alert'))level='alert';else if(out.some(x=>x.l==='warn'))level='warn';else if(MEMBERS('CSM').filter(n=>off.has(n)).length>=2)level='csm';else if(names.length>=2)level='info';else if(names.length===1)level='ok';
+  const tags=[];
+  if(out.some(x=>x.l==='alert'))tags.push('alert');
+  if(out.some(x=>x.l==='warn'))tags.push('warn');
+  if(MEMBERS('CSM').filter(n=>off.has(n)).length>=2)tags.push('csm');
+  if(new Set(names.map(n=>P[n]?.a)).size>=2)tags.push('info');
+  if(!tags.length&&level)tags.push(level);
+  return {level,msgs:out,empty,single,tags};
+}
+function offOn(k,list){const m=new Map();for(const r of list)if(r.start<=k&&r.end>=k){const prev=m.get(r.person);if(prev!=='approved')m.set(r.person,r.status)}return m}
+
+let COV={days:{},segs:[]};
+function computeCoverage(){
+  const list=active();COV={days:{},segs:[]};
+  if(!list.length)return;
+  let lo=list[0].start,hi=list.reduce((m,r)=>r.end>m?r.end:m,list[0].end);
+  let cur=null;
+  for(let d=parse(lo);key(d)<=hi;d=addD(d,1)){
+    const k=key(d);if(!isWork(k))continue;
+    const off=offOn(k,list),iss=dayIssues(off);
+    if(!iss.level){cur=null;continue}
+    COV.days[k]=iss;
+    const sig=[...off.entries()].map(x=>x.join(':')).sort().join('|')+'#'+iss.level;
+    if(cur&&cur.sig===sig){cur.end=k;cur.n+=HALF(k)?0.5:1}
+    else{cur={sig,start:k,end:k,n:HALF(k)?0.5:1,off,iss};COV.segs.push(cur)}
+  }
+}
+
+let tt;
+function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(tt);tt=setTimeout(()=>el.style.display='none',3500)}
+
+function actions(r){
+  if(!S.leader||r.status==='notified')return '';
+  if(r.status==='pending')return `<div class="acts"><button class="pri" data-ok="${esc(r.id)}">Aprobar</button><button data-no="${esc(r.id)}">Rechazar</button></div>`;
+  return `<div class="acts"><button data-undo="${esc(r.id)}">Regresar a pendiente</button></div>`;
+}
+
+function renderPersonSel(){
+  const s=$('person');if(s.options.length)return;
+  s.innerHTML='<option value="">Elige tu nombre</option>'+AREAS.map(a=>`<optgroup label="${esc(a)}">${MEMBERS(a).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}</optgroup>`).join('');
+  s.value=S.person;
+}
+
+function renderCal(){
+  $('mt').textContent=MES[vm.getMonth()]+' '+vm.getFullYear();
+  $('fx').style.display=vm.getMonth()===11?'flex':'none';
+  $('prev').disabled=vm<=MIN;$('next').disabled=vm>=MAX;
+  const y=vm.getFullYear(),m=vm.getMonth(),off=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate();
+  const reqs=active();
+  let h='';
+  for(let i=0;i<off;i++)h+='<div class="day out"></div>';
+  for(let d=1;d<=dim;d++){
+    const dt=new Date(y,m,d),k=key(dt),w=dt.getDay();
+    const on=reqs.filter(r=>r.start<=k&&r.end>=k);
+    const inSel=S.start&&(k===S.start||(S.end&&k>=S.start&&k<=S.end));
+    const lv=COV.days[k]?.level;
+    const cls=['day',(w===0||w===6)?'we':'',k===today?'today':'',inSel?'in':'',lv==='alert'||lv==='warn'?lv:''].join(' ');
+    const dots=on.map(r=>{const c=color(r.person);return `<i class="dot${r.status==='pending'?' p':''}" style="background:${c};border-color:${c}" title="${esc(r.person)} · ${STAT[r.status]}"></i>`}).join('');
+    const hs=HOLS[k]||[];
+    const hl=hs.map(x=>flag(x.c)).join('')+(hs.length===1?' '+esc(hs[0].t):'')+(HALF(k)&&isWork(k)?'<br><b style="color:var(--orange)">½ día Atom</b>':'');
+    const tip=[...(COV.days[k]?COV.days[k].msgs.filter(x=>x.l!=='info').map(x=>x.t):[]),...hs.map(x=>'Feriado '+CN[x.c]+': '+x.t)].join(', ');
+    h+=`<button class="${cls}" data-k="${k}" aria-label="${d} de ${MES[m]}${on.length?', '+on.length+' fuera':''}${tip?', '+esc(tip):''}"${tip?` title="${esc(tip)}"`:''}><span class="n">${d}</span>${(lv==='alert'||lv==='warn')?'<span class="flag">!</span>':''}${(hs.length||(HALF(k)&&isWork(k)))?`<span class="h">${hl}</span>`:''}<span class="dots">${dots}</span></button>`;
+  }
+  $('cal').innerHTML=h;
+  const hk=Object.keys(HOLS).filter(k=>k.startsWith(key(new Date(y,m,1)).slice(0,7))).sort();
+  $('hlist').innerHTML=hk.length?'<h3>Feriados de '+MES[m]+'</h3>'+hk.map(k=>`<div><b>${fmt(k)}</b> ${HOLS[k].map(x=>`<span>${flag(x.c)} ${CN[x.c]}: ${esc(x.t)}</span>`).join(' ')}</div>`).join(''):'';
+  $('legend').innerHTML=AREAS.map(a=>`<span><b>${esc(a)}:</b> ${MEMBERS(a).map(n=>`<span style="white-space:nowrap;margin-right:10px"><i style="background:${color(n)}"></i>${esc(n)}</span>`).join('')}</span>`).join('');
+}
+
+function renderForm(){
+  const f=$('form');
+  if(document.activeElement&&['note','backup'].includes(document.activeElement.id))return;
+  const nv=$('note')?.value||'',bv=$('backup')?.value||'';
+  if(!S.start){f.innerHTML='<h3>Pide tus días</h3><p class="mute">Toca el primer día y luego el último en el calendario.</p>';return}
+  const s=S.start,e=S.end||S.start,who=S.person,wd=workdays(s,e,CC(who)),nd=natural(s,e);
+  const others=active().filter(r=>r.person!==who&&r.start<=e&&r.end>=s);
+  const same=[...new Set(others.map(r=>r.person))];
+  let notes='',needB=false;
+  if(who){
+    const msgs=new Map();
+    for(let d=parse(s);key(d)<=e;d=addD(d,1)){
+      const k=key(d);if(!isWork(k))continue;
+      const off=offOn(k,others);off.set(who,'pending');
+      const di=dayIssues(off);if(!NEEDS(who)&&di.empty.includes(P[who].a))needB=true;
+      for(const x of di.msgs){if(x.l==='info')continue;const o=msgs.get(x.t)||{l:x.l,d:[]};o.d.push(k);msgs.set(x.t,o)}
+    }
+    for(const [t,o] of msgs)notes+=`<p class="note ${o.l}">${o.l==='alert'?'Alerta: ':'Aviso: '}${esc(t)} ${o.d.length===1?'el '+fmt(o.d[0]):'('+o.d.length+' días, '+fmt(o.d[0])+' → '+fmt(o.d[o.d.length-1])+')'}</p>`;
+  }
+  if(same.length)notes+=`<p class="note info">Coincide con: ${same.map(n=>esc(n)+' ('+esc(P[n]?.a||'')+')').join(', ')}</p>`;
+  const can=S.ready&&S.db&&who&&wd>0;
+  f.innerHTML=`<h3>${who?esc(who):'Tu selección'}</h3>
+  <p class="range">${fmtY(s)}${e!==s?' → '+fmtY(e):''}</p>
+  ${S.end?'':'<p class="mute" style="margin-bottom:10px">Toca el último día, o envía solo este.</p>'}
+  ${(()=>{if(!CC(who))return '';const hs=[];for(let d=parse(s);key(d)<=e;d=addD(d,1)){const k=key(d);if(isWork(k)&&isOff(k,CC(who)))hs.push(k)}return hs.length?`<p class="note info">Se descuenta${hs.length>1?'n':''} ${hs.length} feriado${hs.length>1?'s':''} de ${CN[CC(who)]}: ${hs.map(k=>fmt(k)+' ('+esc(H[CC(who)][k])+')').join(', ')}</p>`:`<p class="mute" style="font-size:13px;margin:0 0 10px">No hay feriados de ${CN[CC(who)]} en estas fechas.</p>`})()}
+  ${(()=>{const hd=[];for(let d=parse(s);key(d)<=e;d=addD(d,1)){const k=key(d);if(HALF(k)&&isWork(k)&&!isOff(k,CC(who)))hd.push(fmt(k))}return hd.length?`<p class="note info">${hd.join(' y ')} cuenta${hd.length>1?'n':''} como medio día: Atom da medio día a toda la empresa.</p>`:''})()}
+  <div class="nums"><div><b>${fN(wd)}</b><span>días hábiles</span></div><div><b>${nd}</b><span>días naturales</span></div></div>
+  ${who&&!NEEDS(who)?'<p class="note info">'+esc(P[who].a)+' solo notifica: tu líder de área lo aprueba por separado.</p>':''}${notes}
+  ${needB?'<label for="backup">Responsable en tu ausencia</label><input id="backup" maxlength="60" placeholder="Nombre de quien atenderá emergencias" autocomplete="off"><p class="mute" style="font-size:13px;margin:4px 0 12px">Tu área se queda sin nadie esos días. ¿A quién podemos acudir si surge algo urgente?</p>':''}
+  <label for="note">Nota (opcional)</label><input id="note" maxlength="120" placeholder="Ej. viaje familiar" autocomplete="off">
+  <div class="row"><button class="pri" id="send" ${can?'':'disabled'}>${who&&!NEEDS(who)?'Notificar vacaciones':'Pedir vacaciones'}</button><button id="clear">Limpiar</button></div>
+  ${!who?'<p class="mute" style="margin-top:8px">Elige tu nombre arriba para enviar.</p>':''}
+  ${wd===0?'<p class="mute" style="margin-top:8px">Tu selección no tiene días hábiles.</p>':''}
+  ${S.ready&&!S.db?'<p class="mute" style="margin-top:8px">Abre la página en claude.ai con tu sesión iniciada para enviar.</p>':''}`;
+  $('note').value=nv;if($('backup'))$('backup').value=bv;
+}
+
+function renderMine(){
+  $('mineT').textContent=S.person?'Solicitudes de '+S.person:'Solicitudes';
+  if(!S.ready)return;
+  if(!S.person){$('mine').innerHTML='<p class="mute">Elige tu nombre para ver tus solicitudes.</p>';return}
+  const mine=all().filter(r=>r.person===S.person);
+  $('mine').innerHTML=mine.length?mine.map(r=>`<div class="item"><div><b>${fmtRange(r.start,r.end)}</b><small>${fN(r.days)} días hábiles${r.note?' · '+esc(r.note):''}${r.backup?' · Responsable: '+esc(r.backup):''}</small></div><div style="display:flex;gap:8px;align-items:center">${chip(r.status)}<button data-del="${esc(r.id)}" style="min-height:36px;font-size:14px">Cancelar</button></div></div>`).join(''):'<p class="mute">Aún no hay días pedidos.</p>';
+}
+
+function renderCov(){
+  if(!S.ready)return;
+  const segs=COV.segs.filter(g=>g.end>=today);
+  if(!segs.length){$('cov').innerHTML='<p class="mute">Sin coincidencias ni huecos de cobertura por ahora.</p>';return}
+  const lab={alert:'Sin cobertura',warn:'Cobertura mínima en CSM',csm:'Coinciden en CSM',info:'Coinciden entre áreas',ok:'Sin coincidencias'};
+  $('cov').innerHTML=`<table class="stack"><thead><tr><th>Fechas</th><th>Quiénes salen</th><th>Áreas sin gente</th><th>Áreas con una sola persona</th><th>Nivel</th></tr></thead><tbody>${segs.map(g=>{
+    const ppl=[...g.off.entries()].sort((a,b)=>TEAM.findIndex(p=>p.n===a[0])-TEAM.findIndex(p=>p.n===b[0]));
+    return `<tr class="${g.iss.level}"><td><b>${fmtRange(g.start,g.end)}</b><small>${g.n===0.5?'medio día':fN(g.n)+' '+(g.n===1?'día hábil':'días hábiles')}</small></td>
+    <td>${ppl.map(([n,s])=>`<span style="white-space:nowrap"><i class="dot${s==='pending'?' p':''}" style="background:${color(n)};border-color:${color(n)};vertical-align:-1px;margin-right:4px"></i>${esc(n)}${s==='pending'?' <small style="display:inline">(pend.)</small>':''}</span>`).join(', ')}</td>
+    <td>${g.iss.empty.length?g.iss.empty.map(a=>{const rs=[...new Set(active().filter(r=>P[r.person]?.a===a&&r.start<=g.end&&r.end>=g.start&&r.backup).map(r=>r.backup))];return `<b style="color:var(--red)">${esc(a)}</b>${a!=='CSM'?`<small>Responsable: ${rs.length?esc(rs.join(', ')):'sin definir'}</small>`:''}`}).join(''):'<span class="mute">—</span>'}</td>
+    <td>${g.iss.single.length?g.iss.single.map(x=>`${esc(x.a)}: <b>${esc(x.who)}</b>`).join('<br>'):'<span class="mute">—</span>'}</td>
+    <td><span style="display:flex;flex-wrap:wrap;gap:4px">${g.iss.tags.map(t=>chip(t,lab[t])).join('')}</span></td></tr>`}).join('')}</tbody></table>`;
+}
+
+function renderBanner(){
+  const al=COV.segs.filter(g=>g.end>=today&&g.iss.level==='alert');
+  if(!S.ready||!al.length){$('banner').style.display='none';return}
+  $('banner').style.display='block';
+  const txt=al.slice(0,3).map(g=>g.iss.msgs.filter(x=>x.l==='alert').map(x=>x.t).join(' y ')+' ('+fmtRange(g.start,g.end)+')').join(' · ');
+  $('bannerTxt').innerHTML=`Alerta de cobertura: ${esc(txt)}${al.length>3?' · y '+(al.length-3)+' más':''}. <a href="#cobertura">Ver detalle</a>`;
+}
+
+function renderGantt(){
+  const y=vm.getFullYear(),m=vm.getMonth(),dim=new Date(y,m+1,0).getDate();
+  const ms=key(new Date(y,m,1)),me=key(new Date(y,m,dim));
+  $('gt').textContent='Quién sale en '+MES[m]+' '+y;
+  if(!S.ready)return;
+  const rows=all().filter(r=>r.start<=me&&r.end>=ms).sort((a,b)=>TEAM.findIndex(p=>p.n===a.person)-TEAM.findIndex(p=>p.n===b.person)||(a.start<b.start?-1:1));
+  if(!rows.length){$('gantt').innerHTML='<p class="mute">Nadie ha pedido días este mes.</p>';return}
+  const ticks=[1,5,10,15,20,25,dim].map(d=>`<span style="left:${(d-.5)/dim*100}%">${d}</span>`).join('');
+  $('gantt').innerHTML=`<div class="axis"><div></div><div class="ticks">${ticks}</div></div>`+rows.map(r=>{
+    const a=r.start<ms?1:parse(r.start).getDate(),b=r.end>me?dim:parse(r.end).getDate(),c=color(r.person);
+    return `<div class="gr"><div class="gl"><b>${esc(r.person)}</b> ${chip(r.status)}<small>${esc(P[r.person]?.a||'')} · ${fmtRange(r.start,r.end)} · ${fN(r.days)} días hábiles${r.note?' · '+esc(r.note):''}${r.backup?' · Responsable: '+esc(r.backup):''}</small>${actions(r)}</div>
+    <div class="track" style="--d:${dim}"><div class="bar ${r.status}" style="left:${(a-1)/dim*100}%;width:${(b-a+1)/dim*100}%;background:${c};border-color:${c}">${fN(r.days)} d</div></div></div>`}).join('');
+}
+
+function renderPending(){
+  if(!S.ready)return;
+  const p=all().filter(r=>r.status==='pending');
+  $('pend').innerHTML=p.length?p.map(r=>{
+    let worst='';for(let d=parse(r.start);key(d)<=r.end;d=addD(d,1)){const l=COV.days[key(d)]?.level;if(l==='alert'){worst='alert';break}if(l==='warn')worst='warn'}
+    return `<div class="item"><div class="gl"><b><i class="dot" style="vertical-align:-1px;margin-right:6px;background:${color(r.person)};border-color:${color(r.person)}"></i>${esc(r.person)}</b> ${worst?chip(worst,worst==='alert'?'Sin cobertura':'Cobertura mínima en CSM'):''}<small>${esc(P[r.person]?.a||'')} · ${fmtY(r.start)}${r.start!==r.end?' → '+fmtY(r.end):''} · ${fN(r.days)} días hábiles${r.note?' · '+esc(r.note):''}</small>${S.leader?actions(r):'<small>Esperando aprobación'+(S.apName?' de '+esc(S.apName):' del líder')+'</small>'}</div></div>`}).join(''):'<p class="mute">No hay solicitudes pendientes.</p>';
+}
+
+function renderSum(){
+  if(!S.ready)return;
+  const per={};for(const p of TEAM)per[p.n]={a:0,p:0,list:[]};
+  for(const r of active()){const n=clipDays(r,'2027-01-01','2027-12-31');if(!n||!per[r.person])continue;const o=per[r.person];o[r.status==='pending'?'p':'a']+=n;o.list.push(r)}
+  const mx=Math.max(15,...TEAM.map(p=>per[p.n].a+per[p.n].p));
+  $('sum').innerHTML=`<table class="stack"><thead><tr><th>Persona</th><th>Días que pide</th><th>Total</th></tr></thead><tbody>${TEAM.map(p=>{const o=per[p.n],c=color(p.n);
+    return `<tr><td><b style="font-weight:600"><i class="dot" style="vertical-align:-1px;margin-right:6px;background:${c};border-color:${c}"></i>${esc(p.n)}</b><small>${esc(p.a)}</small></td>
+    <td>${o.list.length?o.list.map(r=>`<span style="white-space:nowrap">${fmtRange(r.start,r.end)} <small style="display:inline;font-weight:600;color:${r.status==='approved'?'light-dark(#13804a,#6fe3a5)':r.status==='notified'?'light-dark(#1b4d8c,#9cc4ff)':'var(--amb)'}">(${r.status==='approved'?'aprobado':r.status==='notified'?'notificado':'pendiente'})</small></span>`).join('<br>'):'<span class="mute">—</span>'}</td>
+    <td style="min-width:110px"><div class="sbar"><i style="width:${o.a/mx*100}%;background:${c}"></i><i style="width:${o.p/mx*100}%;background:${c};opacity:.35"></i></div><small>${fN(o.a)} ${NEEDS(p.n)?'aprob.':'notif.'}${o.p?' · '+fN(o.p)+' pend.':''}</small></td></tr>`}).join('')}</tbody></table><p class="mute" style="font-size:13px;margin-top:8px">Barra sólida: aprobados o notificados · barra clara: pendientes.</p>`;
+}
+
+function renderKpis(){
+  if(!S.ready)return;
+  const a=all();
+  $('k1').textContent=new Set(a.filter(r=>(r.status==='approved'||r.status==='notified')&&r.start<=today&&r.end>=today).map(r=>r.person)).size;
+  $('k2').textContent=a.filter(r=>r.status==='pending').length;
+  $('k4').textContent=a.filter(r=>r.status==='notified').length;
+  $('k3').textContent=COV.segs.filter(g=>g.end>=today&&(g.iss.level==='alert'||g.iss.level==='warn')).length;
+  if(S.leader)$('who').textContent='Puedes aprobar o rechazar solicitudes desde la gráfica o la lista de pendientes.';
+}
+
+function render(){const fl=$('flags');if(fl&&!fl.innerHTML)fl.innerHTML=Object.keys(CN).map(c=>flag(c)+' '+CN[c]).join(' · ');computeCoverage();renderPersonSel();renderCal();renderForm();renderMine();renderBanner();renderCov();renderGantt();renderPending();renderSum();renderKpis()}
+
+async function submit(){
+  const s=S.start,e=S.end||S.start,note=($('note')?.value||'').trim().slice(0,120),who=S.person;
+  if(!P[who])return;
+  const bk=($('backup')?.value||'').trim().slice(0,60);
+  if($('backup')&&!bk){toast('Escribe quién queda como responsable en tu ausencia.');$('backup').focus();return}
+  const b=$('send');b.disabled=true;b.textContent='Enviando…';
+  const id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()).replace(/[^a-z0-9]/gi,'').slice(0,24);
+  try{
+    await S.db.doc('requests/'+id).set({person:who,start:s,end:e,note,backup:bk,created:Date.now(),by:S.me||''});
+    S.start=S.end=null;$('note')?.blur();toast(NEEDS(who)?'Solicitud enviada. Queda pendiente de aprobación.':'Notificación enviada al equipo.');
+  }catch(err){toast('No se pudo guardar. Revisa que tengas permiso para usar la página.')}
+  render();
+}
+
+async function decide(id,status){
+  if(!S.leader||!S.me){toast('Solo la persona que aprueba puede hacerlo.');return}
+  try{
+    const ref=S.db.doc('decisions/'+S.me);
+    const snap=await ref.get();
+    const d={...((snap.exists&&snap.data().d)||{})};
+    if(status)d[id]={status,at:Date.now()};else delete d[id];
+    await ref.set({d});
+    toast(status==='approved'?'Solicitud aprobada.':status==='rejected'?'Solicitud rechazada.':'Regresó a pendiente.');
+  }catch(err){toast('No se pudo guardar la decisión.')}
+}
+function applyDec(){
+  const d=(S.approver&&S.decAll[S.approver])||{};S.dec={};
+  for(const k in d)if(d[k]&&STAT[d[k].status])S.dec[k]={status:d[k].status};
+  S.leader=!!(S.me&&S.approver&&S.me===S.approver);
+}
+async function loadApName(){
+  if(!S.user||!S.approver){S.apName='';return}
+  try{const ps=await S.user.profiles([S.approver]);S.apName=ps?.[S.approver]?.name||''}catch(e){S.apName=''}
+}
+const AP_EMAIL='cristopher.valencia@atomchat.io';
+let apTried=false;
+async function autoAp(){
+  if(apTried||!S.owner||!S.user||!S.db)return;apTried=true;
+  try{
+    const hits=(await S.user.search(AP_EMAIL))||[];
+    const exact=hits.filter(h=>h.email&&h.email.toLowerCase()===AP_EMAIL);
+    const pick=exact.length?exact[0]:(hits.length===1?hits[0]:null);
+    if(pick&&pick.id&&pick.id!==S.approver)await S.db.doc('config/approver').set({id:pick.id});
+  }catch(e){}
+}
+
+$('person').addEventListener('change',e=>{S.person=P[e.target.value]?e.target.value:'';try{localStorage.setItem('vac_person',S.person)}catch(x){}renderForm();renderMine()});
+$('cal').addEventListener('click',e=>{
+  const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+  if(!S.start||S.end){S.start=k;S.end=null}else if(k>=S.start)S.end=k;else S.start=k;
+  renderCal();const n=$('note');if(n&&document.activeElement===n)n.blur();renderForm();
+});
+$('form').addEventListener('click',e=>{
+  if(e.target.id==='send')submit();
+  if(e.target.id==='clear'){S.start=S.end=null;renderCal();renderForm()}
+});
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t||!S.db)return;
+  if(t.dataset.ok)decide(t.dataset.ok,'approved');
+  else if(t.dataset.no)decide(t.dataset.no,'rejected');
+  else if(t.dataset.undo)decide(t.dataset.undo,null);
+  else if(t.dataset.del){
+    if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='¿Seguro?';setTimeout(()=>{if(t.isConnected){t.dataset.sure='';t.textContent='Cancelar'}},3000);return}
+    t.disabled=true;
+    try{await S.db.doc('requests/'+t.dataset.del).delete();toast('Solicitud cancelada.')}catch(err){toast('No se pudo cancelar.')}
+  }
+});
+$('prev').addEventListener('click',()=>{if(vm>MIN){vm=new Date(vm.getFullYear(),vm.getMonth()-1,1);renderCal();renderGantt()}});
+$('next').addEventListener('click',()=>{if(vm<MAX){vm=new Date(vm.getFullYear(),vm.getMonth()+1,1);renderCal();renderGantt()}});
+$('today').addEventListener('click',()=>{const t=new Date();vm=new Date(t.getFullYear(),t.getMonth(),1);if(vm<MIN)vm=MIN;if(vm>MAX)vm=MAX;renderCal();renderGantt()});
+
+function info(t){for(const id of ['mine','cov','gantt','pend','sum'])$(id).innerHTML=`<p class="mute">${esc(t)}</p>`}
+
+render();
+(async()=>{
+  const use=n=>(window.claude&&window.claude.use)?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+  const timer=setTimeout(()=>{if(!S.ready)info('No se pudo cargar. Revisa tu conexión y vuelve a abrir la página.')},10000);
+  const [db,user]=await Promise.all([use('db'),use('user')]);
+  S.db=db;
+  S.user=user;
+  if(user){try{S.me=await user.id()}catch(err){}try{S.owner=!!(await user.isOwner())}catch(err){}}
+  if(!db){clearTimeout(timer);S.ready=true;render();info('Abre esta página en claude.ai con tu sesión iniciada para ver y guardar solicitudes.');return}
+  let gr=false,gd=false,gc=false;
+  const done=()=>{applyDec();if(gr&&gd&&gc){clearTimeout(timer);S.ready=true}render()};
+  db.doc('config/approver').onSnapshot(async snap=>{
+    const v=snap.exists?snap.data():{};S.approver=typeof v.id==='string'?v.id:null;
+    await loadApName();gc=true;done();autoAp();
+  },()=>{gc=true;done()});
+  db.collection('requests').onSnapshot(snap=>{
+    S.reqs=[];
+    for(const d of snap.docs){
+      const id=d.id||d.ref?.id;const v=d.data()||{};
+      if(!id||!P[v.person]||!RX.test(v.start)||!RX.test(v.end)||v.start>v.end)continue;
+      S.reqs.push({id,person:v.person,start:v.start,end:v.end,days:workdays(v.start,v.end,CC(v.person)),note:String(v.note||'').slice(0,120),backup:String(v.backup||'').slice(0,60)});
+    }
+    gr=true;done();
+  },()=>info('No se pudieron leer las solicitudes.'));
+  db.collection('decisions').onSnapshot(snap=>{
+    S.decAll={};
+    for(const d of snap.docs){const id=d.id||d.ref?.id;const v=d.data()||{};if(id&&v.d&&typeof v.d==='object')S.decAll[id]=v.d}
+    gd=true;done();
+  },()=>info('No se pudieron leer las aprobaciones.'));
+})();
+}
+</script>
+</body></html>
