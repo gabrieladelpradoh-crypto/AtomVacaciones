@@ -1,3 +1,4 @@
+import { notifySlack } from './_slack.js';
 const CSM = ['Dulce', 'Jesus', 'Mario', 'Caro', 'Gaby Cid'];
 const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const LOGO = 'https://res.cloudinary.com/fpvx0ngy/image/upload/v1793311762/LOGO_ATOM.png';
@@ -52,6 +53,7 @@ ${r.note ? `<div style="margin-top:8px;font-size:13px;color:#555">Tu nota</div><
 export async function notify(r, status) {
   if (!CSM.includes(r.person) || (status !== 'approved' && status !== 'rejected')) return { sent: false, why: 'no-aplica' };
   const to = emails()[r.person];
+  if (process.env.SLACK_BOT_TOKEN) return notifySlack(to, r, status);
   const key = process.env.RESEND_API_KEY, from = process.env.MAIL_FROM;
   if (!to || !key || !from) return { sent: false, why: 'sin-config' };
   const { subject, html, text } = buildEmail(r, status);
