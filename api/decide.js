@@ -1,4 +1,5 @@
-import { isApprover, write, remove, idOk } from './_lib.js';
+import { isApprover, write, remove, idOk, readOne } from './_lib.js';
+import { notify } from './_mail.js';
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -7,10 +8,17 @@ export default async function handler(req, res) {
   const { id, status } = req.body || {};
   if (!idOk(id)) return res.status(400).json({ error: 'id' });
   try {
-    if (status === 'approved' || status === 'rejected') await write(`decisions/${id}.json`, { status, at: Date.now() });
-    else if (status === null) await remove(`decisions/${id}.json`);
+    let mail = null;
+    if (status === 'approved' || status === 'rejected') {
+      const [prev, r] = await Promise.all([readOne(`decisions/${id}.json`), readOne(`requests/${id}.json`)]);
+      if (!r) return res.status(404).json({ error: 'request' });
+      await write(`decisions/${id}.json`, { status, at: Date.now() });
+      if (!prev || prev.status !== status) {
+        try { mail = await notify(r, status); } catch (e) { console.error(e); mail = { sent: false, why: 'error' }; }
+      }
+    } else if (status === null) await remove(`decisions/${id}.json`);
     else return res.status(400).json({ error: 'status' });
-    res.status(200).json({ ok: true });
+    res.status(200).json({ ok: true, mail });
   } catch (e) {
     console.error(e);
     res.status(500).json({ error: 'server' });

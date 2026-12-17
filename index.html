@@ -456,8 +456,8 @@ async function submit(){
 async function decide(id,status){
   if(!S.leader){toast('Solo la persona que aprueba puede hacerlo.');return}
   try{
-    await api('/api/decide',{method:'POST',body:{id,status}});await load();
-    toast(status==='approved'?'Solicitud aprobada.':status==='rejected'?'Solicitud rechazada.':'Regresó a pendiente.');
+    const r=await api('/api/decide',{method:'POST',body:{id,status}});await load();
+    toast((status==='approved'?'Solicitud aprobada.':status==='rejected'?'Solicitud rechazada.':'Regresó a pendiente.')+(r&&r.mail&&r.mail.sent?' Se avisó por correo.':''));
   }catch(err){toast('No se pudo guardar la decisión.')}
 }
 let AKEY='',TKEY='';

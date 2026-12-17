@@ -14,3 +14,4 @@ Calendario de vacaciones del equipo (Atom), desplegado en Vercel: https://atom-v
 - `APPROVER_KEY`: clave del enlace de aprobador (`?aprobador=CLAVE`).
 - `TEAM_KEY` (opcional): si existe, la página pide el enlace del equipo (`?equipo=CLAVE`).
 - `SEED_JSON` (opcional): solicitudes iniciales; se importan una sola vez.
+- `RESEND_API_KEY`, `MAIL_FROM`, `CSM_EMAILS` (opcionales): correo a cada CSM cuando su solicitud se aprueba o se rechaza. `CSM_EMAILS` es un JSON como `{"Dulce":"dulce@..."}`. Sin estas variables no se envía nada.

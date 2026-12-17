@@ -12,7 +12,7 @@ function same(a, b) {
 export const isApprover = req => !!process.env.APPROVER_KEY && same(req.headers['x-approver-key'], process.env.APPROVER_KEY);
 export const teamOk = req => !process.env.TEAM_KEY || same(req.headers['x-team-key'], process.env.TEAM_KEY) || isApprover(req);
 
-async function readOne(pathname) {
+export async function readOne(pathname) {
   const g = await get(pathname, { ...ACC, useCache: false });
   if (!g || g.statusCode !== 200) return null;
   try { return JSON.parse(await new Response(g.stream).text()); } catch { return null; }
