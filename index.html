@@ -348,7 +348,7 @@ function renderForm(){
     for(const [t,o] of msgs)notes+=`<p class="note ${o.l}">${o.l==='alert'?'Alerta: ':'Aviso: '}${esc(t)} ${o.d.length===1?'el '+fmt(o.d[0]):'('+o.d.length+' días, '+fmt(o.d[0])+' → '+fmt(o.d[o.d.length-1])+')'}</p>`;
   }
   if(same.length)notes+=`<p class="note info">Coincide con: ${same.map(n=>esc(n)+' ('+esc(P[n]?.a||'')+')').join(', ')}</p>`;
-  const can=S.ready&&S.db&&who&&wd>0;
+  const can=S.ready&&S.online&&who&&wd>0;
   f.innerHTML=`<h3>${who?esc(who):'Tu selección'}</h3>
   <p class="range">${fmtY(s)}${e!==s?' → '+fmtY(e):''}</p>
   ${S.end?'':'<p class="mute" style="margin-bottom:10px">Toca el último día, o envía solo este.</p>'}
@@ -361,7 +361,7 @@ function renderForm(){
   <div class="row"><button class="pri" id="send" ${can?'':'disabled'}>${who&&!NEEDS(who)?'Notificar vacaciones':'Pedir vacaciones'}</button><button id="clear">Limpiar</button></div>
   ${!who?'<p class="mute" style="margin-top:8px">Elige tu nombre arriba para enviar.</p>':''}
   ${wd===0?'<p class="mute" style="margin-top:8px">Tu selección no tiene días hábiles.</p>':''}
-  ${S.ready&&!S.db?'<p class="mute" style="margin-top:8px">Abre la página en claude.ai con tu sesión iniciada para enviar.</p>':''}`;
+  ${S.ready&&!S.online?'<p class="mute" style="margin-top:8px">No hay conexión con el servidor. Recarga la página.</p>':''}`;
   $('note').value=nv;if($('backup'))$('backup').value=bv;
 }
 
@@ -446,44 +446,43 @@ async function submit(){
   const bk=($('backup')?.value||'').trim().slice(0,60);
   if($('backup')&&!bk){toast('Escribe quién queda como responsable en tu ausencia.');$('backup').focus();return}
   const b=$('send');b.disabled=true;b.textContent='Enviando…';
-  const id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()).replace(/[^a-z0-9]/gi,'').slice(0,24);
   try{
-    await S.db.doc('requests/'+id).set({person:who,start:s,end:e,note,backup:bk,created:Date.now(),by:S.me||''});
+    await api('/api/requests',{method:'POST',body:{person:who,start:s,end:e,note,backup:bk}});await load();
     S.start=S.end=null;$('note')?.blur();toast(NEEDS(who)?'Solicitud enviada. Queda pendiente de aprobación.':'Notificación enviada al equipo.');
   }catch(err){toast('No se pudo guardar. Revisa que tengas permiso para usar la página.')}
   render();
 }
 
 async function decide(id,status){
-  if(!S.leader||!S.me){toast('Solo la persona que aprueba puede hacerlo.');return}
+  if(!S.leader){toast('Solo la persona que aprueba puede hacerlo.');return}
   try{
-    const ref=S.db.doc('decisions/'+S.me);
-    const snap=await ref.get();
-    const d={...((snap.exists&&snap.data().d)||{})};
-    if(status)d[id]={status,at:Date.now()};else delete d[id];
-    await ref.set({d});
+    await api('/api/decide',{method:'POST',body:{id,status}});await load();
     toast(status==='approved'?'Solicitud aprobada.':status==='rejected'?'Solicitud rechazada.':'Regresó a pendiente.');
   }catch(err){toast('No se pudo guardar la decisión.')}
 }
-function applyDec(){
-  const d=(S.approver&&S.decAll[S.approver])||{};S.dec={};
-  for(const k in d)if(d[k]&&STAT[d[k].status])S.dec[k]={status:d[k].status};
-  S.leader=!!(S.me&&S.approver&&S.me===S.approver);
+let AKEY='',TKEY='';
+try{AKEY=localStorage.getItem('vac_ak')||'';TKEY=localStorage.getItem('vac_tk')||''}catch(e){}
+{
+  const u=new URL(location.href),a=u.searchParams.get('aprobador'),t=u.searchParams.get('equipo');
+  if(a){AKEY=a;try{localStorage.setItem('vac_ak',a)}catch(e){}u.searchParams.delete('aprobador')}
+  if(t){TKEY=t;try{localStorage.setItem('vac_tk',t)}catch(e){}u.searchParams.delete('equipo')}
+  if(a||t)history.replaceState(null,'',u.pathname+u.search+u.hash);
 }
-async function loadApName(){
-  if(!S.user||!S.approver){S.apName='';return}
-  try{const ps=await S.user.profiles([S.approver]);S.apName=ps?.[S.approver]?.name||''}catch(e){S.apName=''}
+async function api(path,{method='GET',body}={}){
+  const h={'Content-Type':'application/json'};if(AKEY)h['x-approver-key']=AKEY;if(TKEY)h['x-team-key']=TKEY;
+  const res=await fetch(path,{method,headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store'});
+  if(!res.ok){const e=new Error('http '+res.status);e.status=res.status;throw e}
+  return res.json();
 }
-const AP_EMAIL='cristopher.valencia@atomchat.io';
-let apTried=false;
-async function autoAp(){
-  if(apTried||!S.owner||!S.user||!S.db)return;apTried=true;
-  try{
-    const hits=(await S.user.search(AP_EMAIL))||[];
-    const exact=hits.filter(h=>h.email&&h.email.toLowerCase()===AP_EMAIL);
-    const pick=exact.length?exact[0]:(hits.length===1?hits[0]:null);
-    if(pick&&pick.id&&pick.id!==S.approver)await S.db.doc('config/approver').set({id:pick.id});
-  }catch(e){}
+async function load(){
+  const d=await api('/api/state');
+  S.reqs=[];
+  for(const v of d.requests||[]){
+    if(!v.id||!P[v.person]||!RX.test(v.start)||!RX.test(v.end)||v.start>v.end)continue;
+    S.reqs.push({id:v.id,person:v.person,start:v.start,end:v.end,days:workdays(v.start,v.end,CC(v.person)),note:String(v.note||'').slice(0,120),backup:String(v.backup||'').slice(0,60)});
+  }
+  S.dec={};for(const k in d.decisions||{}){const st=d.decisions[k]?.status;if(STAT[st])S.dec[k]={status:st}}
+  S.leader=!!d.approver;S.apName='Cris';S.online=true;S.ready=true;render();
 }
 
 $('person').addEventListener('change',e=>{S.person=P[e.target.value]?e.target.value:'';try{localStorage.setItem('vac_person',S.person)}catch(x){}renderForm();renderMine()});
@@ -497,14 +496,14 @@ $('form').addEventListener('click',e=>{
   if(e.target.id==='clear'){S.start=S.end=null;renderCal();renderForm()}
 });
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('button');if(!t||!S.db)return;
+  const t=e.target.closest('button');if(!t)return;
   if(t.dataset.ok)decide(t.dataset.ok,'approved');
   else if(t.dataset.no)decide(t.dataset.no,'rejected');
   else if(t.dataset.undo)decide(t.dataset.undo,null);
   else if(t.dataset.del){
     if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='¿Seguro?';setTimeout(()=>{if(t.isConnected){t.dataset.sure='';t.textContent='Cancelar'}},3000);return}
     t.disabled=true;
-    try{await S.db.doc('requests/'+t.dataset.del).delete();toast('Solicitud cancelada.')}catch(err){toast('No se pudo cancelar.')}
+    try{await api('/api/requests?id='+encodeURIComponent(t.dataset.del),{method:'DELETE'});await load();toast('Solicitud cancelada.')}catch(err){toast('No se pudo cancelar.')}
   }
 });
 $('prev').addEventListener('click',()=>{if(vm>MIN){vm=new Date(vm.getFullYear(),vm.getMonth()-1,1);renderCal();renderGantt()}});
@@ -515,33 +514,9 @@ function info(t){for(const id of ['mine','cov','gantt','pend','sum'])$(id).inner
 
 render();
 (async()=>{
-  const use=n=>(window.claude&&window.claude.use)?window.claude.use(n).catch(()=>null):Promise.resolve(null);
-  const timer=setTimeout(()=>{if(!S.ready)info('No se pudo cargar. Revisa tu conexión y vuelve a abrir la página.')},10000);
-  const [db,user]=await Promise.all([use('db'),use('user')]);
-  S.db=db;
-  S.user=user;
-  if(user){try{S.me=await user.id()}catch(err){}try{S.owner=!!(await user.isOwner())}catch(err){}}
-  if(!db){clearTimeout(timer);S.ready=true;render();info('Abre esta página en claude.ai con tu sesión iniciada para ver y guardar solicitudes.');return}
-  let gr=false,gd=false,gc=false;
-  const done=()=>{applyDec();if(gr&&gd&&gc){clearTimeout(timer);S.ready=true}render()};
-  db.doc('config/approver').onSnapshot(async snap=>{
-    const v=snap.exists?snap.data():{};S.approver=typeof v.id==='string'?v.id:null;
-    await loadApName();gc=true;done();autoAp();
-  },()=>{gc=true;done()});
-  db.collection('requests').onSnapshot(snap=>{
-    S.reqs=[];
-    for(const d of snap.docs){
-      const id=d.id||d.ref?.id;const v=d.data()||{};
-      if(!id||!P[v.person]||!RX.test(v.start)||!RX.test(v.end)||v.start>v.end)continue;
-      S.reqs.push({id,person:v.person,start:v.start,end:v.end,days:workdays(v.start,v.end,CC(v.person)),note:String(v.note||'').slice(0,120),backup:String(v.backup||'').slice(0,60)});
-    }
-    gr=true;done();
-  },()=>info('No se pudieron leer las solicitudes.'));
-  db.collection('decisions').onSnapshot(snap=>{
-    S.decAll={};
-    for(const d of snap.docs){const id=d.id||d.ref?.id;const v=d.data()||{};if(id&&v.d&&typeof v.d==='object')S.decAll[id]=v.d}
-    gd=true;done();
-  },()=>info('No se pudieron leer las aprobaciones.'));
+  try{await load()}
+  catch(e){S.ready=true;S.online=false;render();info(e.status===401?'Esta página necesita el enlace del equipo. Pídeselo a Gaby Cid.':'No se pudo cargar. Revisa tu conexión y vuelve a abrir la página.');return}
+  setInterval(()=>{if(document.visibilityState==='visible'&&!['note','backup'].includes(document.activeElement?.id))load().catch(()=>{})},20000);
 })();
 }
 </script>

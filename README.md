@@ -1,7 +1,16 @@
 # Vacaciones del equipo – POD de Educación y Retail
 
-Calendario de vacaciones del equipo (Atom).
+Calendario de vacaciones del equipo (Atom), desplegado en Vercel: https://atom-vacaciones.vercel.app
 
-Nota: la página usa la base de datos y la identidad de usuario de los artefactos de claude.ai (`claude.use("db")` / `claude.use("user")`). Fuera de claude.ai se muestra, pero no carga ni guarda solicitudes.
+## Cómo funciona
+- `index.html`: la página.
+- `api/`: funciones de Vercel que guardan solicitudes y aprobaciones en Vercel Blob (privado).
+  - `GET /api/state` – solicitudes y decisiones.
+  - `POST /api/requests` – nueva solicitud. `DELETE /api/requests?id=` – cancelar.
+  - `POST /api/decide` – aprobar / rechazar (solo con la clave de aprobador).
 
-Versión en uso: https://claude.ai/artifact/DjQ1CbvQWyps1BQkuLFaq7
+## Variables de entorno (en Vercel, nunca en el repositorio)
+- `BLOB_READ_WRITE_TOKEN`: la crea Vercel al conectar el Blob store.
+- `APPROVER_KEY`: clave del enlace de aprobador (`?aprobador=CLAVE`).
+- `TEAM_KEY` (opcional): si existe, la página pide el enlace del equipo (`?equipo=CLAVE`).
+- `SEED_JSON` (opcional): solicitudes iniciales; se importan una sola vez.
