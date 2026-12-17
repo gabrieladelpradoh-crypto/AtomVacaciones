@@ -210,7 +210,7 @@ const H={
   NI:{'2026-12-08':'Purísima Concepción','2026-12-25':'Navidad','2027-01-01':'Año Nuevo','2027-03-25':'Jueves Santo','2027-03-26':'Viernes Santo','2027-05-01':'Día del Trabajo','2027-05-30':'Día de las Madres','2027-07-19':'Revolución','2027-09-14':'Batalla de San Jacinto','2027-09-15':'Independencia','2027-12-08':'Purísima Concepción','2027-12-25':'Navidad'}};
 const HOLS={};for(const c in H)for(const k in H[c])(HOLS[k]=HOLS[k]||[]).push({c,t:H[c][k]});
 const HOL=H.MX;
-const STAT={pending:'Pendiente',approved:'Aprobado',rejected:'Rechazado',notified:'Notificado'};
+const STAT={pending:'Pendiente',approved:'Aprobado',rejected:'Revisada',notified:'Notificado'};
 const NEEDS=n=>P[n]?.a==='CSM';
 const CN={MX:'México',CO:'Colombia',AR:'Argentina',VE:'Venezuela',PE:'Perú',GT:'Guatemala',NI:'Nicaragua',EC:'Ecuador'};
 const FL={MX:['v','#006847','#fff','#ce1126'],CO:['co'],AR:['h','#74acdf','#fff','#74acdf','#f6b40e'],VE:['h','#ffcc00','#00247d','#cf142b'],PE:['v','#d91023','#fff','#d91023'],GT:['v','#4997d0','#fff','#4997d0'],NI:['h','#0067c6','#fff','#0067c6'],EC:['co',1]};
@@ -457,7 +457,7 @@ async function decide(id,status){
   if(!S.leader){toast('Solo la persona que aprueba puede hacerlo.');return}
   try{
     const r=await api('/api/decide',{method:'POST',body:{id,status}});await load();
-    toast((status==='approved'?'Solicitud aprobada.':status==='rejected'?'Solicitud rechazada.':'Regresó a pendiente.')+(r&&r.mail&&r.mail.sent?(r.mail.via==='slack'?' Se avisó por Slack.':' Se avisó por correo.'):''));
+    toast((status==='approved'?'Solicitud aprobada.':status==='rejected'?'Solicitud marcada como revisada.':'Regresó a pendiente.')+(r&&r.mail&&r.mail.sent?(r.mail.via==='slack'?' Se avisó por Slack.':' Se avisó por correo.'):''));
   }catch(err){toast('No se pudo guardar la decisión.')}
 }
 let AKEY='',TKEY='';
