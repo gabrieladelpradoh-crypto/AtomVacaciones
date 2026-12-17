@@ -292,7 +292,7 @@ function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';
 
 function actions(r){
   if(!S.leader||r.status==='notified')return '';
-  if(r.status==='pending')return `<div class="acts"><button class="pri" data-ok="${esc(r.id)}">Aprobar</button><button data-no="${esc(r.id)}">Rechazar</button></div>`;
+  if(r.status==='pending')return `<div class="acts"><button class="pri" data-ok="${esc(r.id)}">Aprobar</button><button data-no="${esc(r.id)}">No aprobar</button></div>`;
   return `<div class="acts"><button data-undo="${esc(r.id)}">Regresar a pendiente</button></div>`;
 }
 
