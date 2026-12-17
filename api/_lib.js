@@ -1,7 +1,7 @@
 import { put, list, get, del } from '@vercel/blob';
 import { timingSafeEqual } from 'node:crypto';
 
-export const TEAM = ['Cris','Dulce','Jesus','Mario','Caro','Gaby Cid','Dan','Raiti','Mariana','Jorge Suyen'];
+export const TEAM = ['Cris','Dulce','Jesus','Mario','Caro','Gaby Cid','Dan','Raiti','Bryan','Mariana','Jorge Suyen'];
 export const RX = /^\d{4}-\d{2}-\d{2}$/;
 const ACC = { access: 'private' };
 
