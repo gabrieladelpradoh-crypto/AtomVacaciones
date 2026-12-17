@@ -6,15 +6,16 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
   if (!isApprover(req)) return res.status(403).json({ error: 'approver' });
   const { id, status } = req.body || {};
+  const comment = String((req.body || {}).comment || '').trim().slice(0, 400);
   if (!idOk(id)) return res.status(400).json({ error: 'id' });
   try {
     let mail = null;
     if (status === 'approved' || status === 'rejected') {
       const [prev, r] = await Promise.all([readOne(`decisions/${id}.json`), readOne(`requests/${id}.json`)]);
       if (!r) return res.status(404).json({ error: 'request' });
-      await write(`decisions/${id}.json`, { status, at: Date.now() });
+      await write(`decisions/${id}.json`, { status, at: Date.now(), ...(status === 'rejected' && comment ? { comment } : {}) });
       if (!prev || prev.status !== status) {
-        try { mail = await notify(r, status); } catch (e) { console.error(e); mail = { sent: false, why: 'error' }; }
+        try { mail = await notify({ ...r, comment: status === 'rejected' ? comment : '' }, status); } catch (e) { console.error(e); mail = { sent: false, why: 'error' }; }
       }
     } else if (status === null) await remove(`decisions/${id}.json`);
     else return res.status(400).json({ error: 'status' });

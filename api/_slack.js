@@ -36,6 +36,7 @@ export function buildSlack(r, status) {
     { type: 'section', text: { type: 'mrkdwn', text: intro } },
     { type: 'section', fields },
     ...(r.note ? [{ type: 'context', elements: [{ type: 'mrkdwn', text: `Tu nota: ${clean(r.note)}` }] }] : []),
+    ...(r.comment ? [{ type: 'section', text: { type: 'mrkdwn', text: `*Comentario de Cris*\n>${clean(r.comment).replace(/\n/g, '\n>')}` } }] : []),
     { type: 'section', text: { type: 'mrkdwn', text: next } },
     { type: 'actions', elements: [{ type: 'button', text: { type: 'plain_text', text: 'Ver el calendario' }, url: APP, style: 'primary' }] },
     { type: 'context', elements: [{ type: 'mrkdwn', text: 'Con cariño, POD de Educación y Retail.' }] }

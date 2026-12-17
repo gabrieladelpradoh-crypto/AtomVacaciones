@@ -41,6 +41,7 @@ export function buildEmail(r, status) {
 <div style="font-size:13px;color:#555">Fechas</div><div style="font-size:19px;font-weight:700">${range(r.start, r.end)}</div>
 <div style="margin-top:8px;font-size:13px;color:#555">Estado</div><div style="font-weight:700;color:${accent}">${ok ? 'Aprobado' : 'No aprobado'}</div>
 ${r.note ? `<div style="margin-top:8px;font-size:13px;color:#555">Tu nota</div><div>${esc(r.note)}</div>` : ''}
+${r.comment ? `<div style="margin-top:8px;font-size:13px;color:#555">Comentario de Cris</div><div>${esc(r.comment)}</div>` : ''}
 </td></tr></table></td></tr>
 <tr><td style="padding:18px 28px 6px;font-size:16px;line-height:1.6">${next}</td></tr>
 <tr><td style="padding:14px 28px 28px"><a href="${APP}" style="display:inline-block;background:#0c0c0c;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px">Ver el calendario</a></td></tr>

@@ -453,10 +453,10 @@ async function submit(){
   render();
 }
 
-async function decide(id,status){
+async function decide(id,status,comment){
   if(!S.leader){toast('Solo la persona que aprueba puede hacerlo.');return}
   try{
-    const r=await api('/api/decide',{method:'POST',body:{id,status}});await load();
+    const r=await api('/api/decide',{method:'POST',body:{id,status,comment}});await load();
     toast((status==='approved'?'Solicitud aprobada.':status==='rejected'?'Solicitud marcada como revisada.':'Regresó a pendiente.')+(r&&r.mail&&r.mail.sent?(r.mail.via==='slack'?' Se avisó por Slack.':' Se avisó por correo.'):''));
   }catch(err){toast('No se pudo guardar la decisión.')}
 }
@@ -498,7 +498,13 @@ $('form').addEventListener('click',e=>{
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.ok)decide(t.dataset.ok,'approved');
-  else if(t.dataset.no)decide(t.dataset.no,'rejected');
+  else if(t.dataset.no){
+    const box=t.closest('.acts');const id=t.dataset.no;
+    box.outerHTML=`<div class="nocom" style="margin-top:8px;display:grid;gap:6px"><label for="nc_${esc(id)}" style="font-size:13px">Comentario para la persona (opcional, solo lo verá ella en Slack)</label><textarea id="nc_${esc(id)}" maxlength="400" rows="3" style="font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;resize:vertical" placeholder="Ej. Esa semana tenemos cierre con clientes, ¿lo vemos para enero?"></textarea><div class="acts" style="margin-top:0"><button class="pri" data-nosend="${esc(id)}">No aprobar</button><button data-nocancel="1">Cancelar</button></div></div>`;
+    setTimeout(()=>$('nc_'+id)?.focus(),30);
+  }
+  else if(t.dataset.nosend){const id=t.dataset.nosend;const c=($('nc_'+id)?.value||'').trim().slice(0,400);t.disabled=true;decide(id,'rejected',c)}
+  else if(t.dataset.nocancel)render();
   else if(t.dataset.undo)decide(t.dataset.undo,null);
   else if(t.dataset.del){
     if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='¿Seguro?';setTimeout(()=>{if(t.isConnected){t.dataset.sure='';t.textContent='Cancelar'}},3000);return}
@@ -516,7 +522,7 @@ render();
 (async()=>{
   try{await load()}
   catch(e){S.ready=true;S.online=false;render();info(e.status===401?'Esta página necesita el enlace del equipo. Pídeselo a Gaby Cid.':'No se pudo cargar. Revisa tu conexión y vuelve a abrir la página.');return}
-  setInterval(()=>{if(document.visibilityState==='visible'&&!['note','backup'].includes(document.activeElement?.id))load().catch(()=>{})},20000);
+  setInterval(()=>{if(document.visibilityState==='visible'&&!['note','backup'].includes(document.activeElement?.id)&&!document.querySelector('.nocom'))load().catch(()=>{})},20000);
 })();
 }
 </script>
