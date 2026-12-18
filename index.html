@@ -187,6 +187,11 @@ footer ul{margin:0;padding-left:20px;display:grid;gap:6px}
 footer b{color:var(--ink);font-weight:600}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}tr.alert td:first-child,tr.warn td:first-child{box-shadow:none}}
 </style>
+<section class="band" id="aprobaciones"><div class="wrap">
+  <h2>Aprobaciones de CSM</h2>
+  <p class="mute" style="margin-bottom:12px" id="apHint">Solicitudes de CSM que esperan la decisión de Cris.</p>
+  <div id="pend"><p class="mute">Cargando…</p></div>
+</div></section>
 <section class="band" id="cobertura"><div class="wrap">
   <h2>Coincidencias y cobertura</h2>
   <p class="mute" style="margin-bottom:12px">Todos los días hábiles en que alguien sale: si coincide con otras personas, si un área se queda sin gente o con una sola persona, o si no coincide con nadie. Incluye solicitudes pendientes, aprobadas y notificadas.</p>
@@ -417,7 +422,7 @@ function renderCov(){
   $('cov').innerHTML=`<table class="stack"><thead><tr><th>Fechas</th><th>Quiénes salen</th><th>Áreas sin gente</th><th>Áreas con una sola persona</th><th>Nivel</th></tr></thead><tbody>${segs.map(g=>{
     const ppl=[...g.off.entries()].sort((a,b)=>TEAM.findIndex(p=>p.n===a[0])-TEAM.findIndex(p=>p.n===b[0]));
     return `<tr class="${g.iss.level}"><td><b>${fmtRange(g.start,g.end)}</b><small>${g.n===0.5?'medio día':fN(g.n)+' '+(g.n===1?'día hábil':'días hábiles')}</small></td>
-    <td>${ppl.map(([n,s])=>{const rq=S.leader&&NEEDS(n)?active().filter(r=>r.person===n&&r.start<=g.end&&r.end>=g.start&&(r.status==='pending'||r.status==='approved')):[];return `<div style="margin-bottom:6px"><span style="white-space:nowrap"><i class="dot${s==='pending'?' p':''}" style="background:${color(n)};border-color:${color(n)};vertical-align:-1px;margin-right:4px"></i>${esc(n)}${s==='pending'?' <small style="display:inline">(pend.)</small>':''}</span>${rq.map(r=>`<small style="display:block">${fmtRange(r.start,r.end)}</small>${actions(r)}`).join('')}</div>`}).join('')}</td>
+    <td>${ppl.map(([n,s])=>`<span style="white-space:nowrap"><i class="dot${s==='pending'?' p':''}" style="background:${color(n)};border-color:${color(n)};vertical-align:-1px;margin-right:4px"></i>${esc(n)}${s==='pending'?' <small style="display:inline">(pend.)</small>':''}</span>`).join(', ')}</td>
     <td>${g.iss.empty.length?g.iss.empty.map(a=>{const rs=[...new Set(active().filter(r=>P[r.person]?.a===a&&r.start<=g.end&&r.end>=g.start&&r.backup).map(r=>r.backup))];return `<div style="margin-bottom:8px"><b style="color:var(--red);display:block">${esc(a)}</b><small>Responsable: ${rs.length?esc(rs.join(', ')):'sin definir'}</small></div>`}).join(''):'<span class="mute">—</span>'}</td>
     <td>${g.iss.single.length?g.iss.single.map(x=>`${esc(x.a)}: <b>${esc(x.who)}</b>`).join('<br>'):'<span class="mute">—</span>'}</td>
     <td><span style="display:flex;flex-wrap:wrap;gap:4px">${g.iss.tags.map(t=>chip(t,lab[t])).join('')}</span></td></tr>`}).join('')}</tbody></table>`;
@@ -431,6 +436,16 @@ function renderBanner(){
   $('bannerTxt').innerHTML=`Alerta de cobertura: ${esc(txt)}${al.length>3?' · y '+(al.length-3)+' más':''}. <a href="#cobertura">Ver detalle</a>`;
 }
 
+function renderPending(){
+  if(!S.ready)return;
+  const lab={alert:'Sin cobertura',warn:'Cobertura mínima en CSM'};
+  const p=all().filter(r=>r.status==='pending');
+  const done=S.leader?all().filter(r=>NEEDS(r.person)&&r.status==='approved'&&r.end>=today):[];
+  const row=r=>{let worst='';for(let d=parse(r.start);key(d)<=r.end;d=addD(d,1)){const l=COV.days[key(d)]?.level;if(l==='alert'){worst='alert';break}if(l==='warn')worst='warn'}
+    return `<div class="item"><div class="gl" style="flex:1 1 320px"><b>${esc(r.person)}</b> ${chip(r.status)} ${worst?chip(worst,lab[worst]):''}<small>${fmtY(r.start)}${r.start!==r.end?' → '+fmtY(r.end):''} · ${fN(r.days)} días hábiles${r.note?' · '+esc(r.note):''}</small></div>${S.leader?actions(r):'<small class="mute">Esperando aprobación de Cris</small>'}</div>`};
+  $('pend').innerHTML=(p.length?p.map(row).join(''):'<p class="mute">No hay solicitudes pendientes.</p>')+(done.length?`<h3 style="font-size:16px;margin:18px 0 4px">Aprobadas próximas</h3>`+done.map(row).join(''):'');
+}
+
 function renderKpis(){
   if(!S.ready)return;
   const a=all();
@@ -438,10 +453,10 @@ function renderKpis(){
   $('k2').textContent=a.filter(r=>r.status==='pending').length;
   $('k4').textContent=a.filter(r=>r.status==='notified').length;
   $('k3').textContent=COV.segs.filter(g=>g.end>=today&&(g.iss.level==='alert'||g.iss.level==='warn')).length;
-  if(S.leader)$('who').textContent='Puedes aprobar o no aprobar las solicitudes de CSM desde la tabla de coincidencias.';
+  if(S.leader)$('who').textContent='Puedes aprobar o no aprobar las solicitudes de CSM en la sección de Aprobaciones.';
 }
 
-function render(){const fl=$('flags');if(fl&&!fl.innerHTML)fl.innerHTML=Object.keys(CN).map(c=>flag(c)+' '+CN[c]).join(' · ');computeCoverage();renderPersonSel();renderCal();renderForm();renderMine();renderBanner();renderCov();renderKpis()}
+function render(){const fl=$('flags');if(fl&&!fl.innerHTML)fl.innerHTML=Object.keys(CN).map(c=>flag(c)+' '+CN[c]).join(' · ');computeCoverage();renderPersonSel();renderCal();renderForm();renderMine();renderBanner();renderCov();renderPending();renderKpis()}
 
 async function submit(){
   const s=S.start,e=S.end||S.start,note=($('note')?.value||'').trim().slice(0,120),who=S.person;
@@ -526,7 +541,7 @@ $('today').addEventListener('click',()=>{const t=new Date();vm=new Date(t.getFul
   document.addEventListener('mousemove',e=>{if(tip.style.display!=='block')return;const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+16;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-12;tip.style.left=x+'px';tip.style.top=y+'px'});
   document.addEventListener('scroll',()=>{tip.style.display='none'},true);
 }
-function info(t){for(const id of ['mine','cov'])$(id).innerHTML=`<p class="mute">${esc(t)}</p>`}
+function info(t){for(const id of ['mine','cov','pend'])$(id).innerHTML=`<p class="mute">${esc(t)}</p>`}
 
 render();
 (async()=>{
