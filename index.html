@@ -312,8 +312,9 @@ function renderCal(){
   for(let i=0;i<off;i++)h+='<div class="day out"></div>';
   for(let d=1;d<=dim;d++){
     const dt=new Date(y,m,d),k=key(dt),w=dt.getDay();
-    const on=reqs.filter(r=>r.start<=k&&r.end>=k);
-    const inSel=S.start&&(k===S.start||(S.end&&k>=S.start&&k<=S.end));
+    const wk=w===0||w===6;
+    const on=wk?[]:reqs.filter(r=>r.start<=k&&r.end>=k);
+    const inSel=!wk&&S.start&&(k===S.start||(S.end&&k>=S.start&&k<=S.end));
     const lv=COV.days[k]?.level;
     const cls=['day',(w===0||w===6)?'we':'',k===today?'today':'',inSel?'in':'',lv==='alert'||lv==='warn'?lv:''].join(' ');
     const dots=on.map(r=>{const c=color(r.person);return `<i class="dot${r.status==='pending'?' p':''}" style="background:${c};border-color:${c}" title="${esc(r.person)} · ${STAT[r.status]}"></i>`}).join('');
@@ -406,7 +407,7 @@ function renderGantt(){
   $('gantt').innerHTML=`<div class="axis"><div></div><div class="ticks">${ticks}</div></div>`+rows.map(r=>{
     const a=r.start<ms?1:parse(r.start).getDate(),b=r.end>me?dim:parse(r.end).getDate(),c=color(r.person);
     return `<div class="gr"><div class="gl"><b>${esc(r.person)}</b> ${chip(r.status)}<small>${esc(P[r.person]?.a||'')} · ${fmtRange(r.start,r.end)} · ${fN(r.days)} días hábiles${r.note?' · '+esc(r.note):''}${r.backup?' · Responsable: '+esc(r.backup):''}</small>${actions(r)}</div>
-    <div class="track" style="--d:${dim}"><div class="bar ${r.status}" style="left:${(a-1)/dim*100}%;width:${(b-a+1)/dim*100}%;background:${c};border-color:${c}">${fN(r.days)} d</div></div></div>`}).join('');
+    <div class="track" style="--d:${dim}">${(()=>{const runs=[];let st=null;for(let d=a;d<=b;d++){const w=new Date(y,m,d).getDay(),wk=w===0||w===6;if(!wk&&st===null)st=d;if((wk||d===b)&&st!==null){runs.push([st,wk?d-1:d]);st=null}}return runs.map((x,i)=>`<div class="bar ${r.status}" style="left:${(x[0]-1)/dim*100}%;width:${(x[1]-x[0]+1)/dim*100}%;background:${c};border-color:${c}">${i===0?fN(r.days)+' d':''}</div>`).join('')})()}</div></div>`}).join('');
 }
 
 function renderPending(){
