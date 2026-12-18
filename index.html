@@ -107,6 +107,7 @@ main{padding-block:28px 8px}
 .legend b{color:var(--ink)}
 .legend b{color:var(--ink);font-weight:600;margin-right:2px}
 .legend i{flex:none;display:inline-block;width:26px;height:18px;border-radius:5px;margin-top:1px;border:1px solid var(--line)}
+#form:not(.float){display:none}
 #form.float{position:fixed;right:20px;bottom:20px;width:min(400px,calc(100vw - 32px));max-height:82vh;overflow:auto;z-index:25;background:var(--bg);box-shadow:0 18px 50px rgba(0,0,0,.25);margin:0}
 @media(max-width:600px){#form.float{right:16px;bottom:16px}}
 #form .x{float:right;min-height:36px;padding:0 12px;font-size:18px;line-height:1}
@@ -140,16 +141,13 @@ label{display:block;font-size:14px;font-weight:600;margin:0 0 4px}
     <div id="fx"><svg width="56" height="48" viewBox="0 0 70 56" aria-hidden="true"><g fill="#fff"><path d="M14 6l2.2 6.3L22 14l-5.8 1.7L14 22l-2.2-6.3L6 14l5.8-1.7z"/><path d="M52 4l1.6 4.4L58 10l-4.4 1.6L52 16l-1.6-4.4L46 10l4.4-1.6z" opacity=".8"/><path d="M40 30l2.6 7.4L50 40l-7.4 2.6L40 50l-2.6-7.4L30 40l7.4-2.6z"/><circle cx="62" cy="34" r="2"/><circle cx="26" cy="44" r="1.6" opacity=".8"/></g></svg>
       <div><b>Felices fiestas y un próspero 2027</b><p>Gracias por todo lo que construimos juntos este año. Que estas fiestas vengan llenas de descanso y momentos con quienes más quieren, y que el 2027 les traiga éxito en el trabajo, salud y abundancia. Con cariño, POD de Educación y Retail.</p></div></div>
     <div class="calhead"><h2 id="mt">diciembre 2026</h2><div class="nav"><button id="prev" aria-label="Mes anterior">←</button><button id="today">Hoy</button><button id="next" aria-label="Mes siguiente">→</button></div></div>
+    <p class="mute" style="margin:-4px 0 10px;font-size:14px">Para pedir o notificar días, toca en tu fila el primer día y luego el último.</p>
     <div class="gwrap"><table class="gt" id="cal"></table></div>
     <div class="legend" id="legend"></div>
     <div class="hlist" id="hlist"></div>
   </section>
-  <aside>
-    <section class="card"><label for="person">¿Quién pide?</label><select id="person"></select></section>
-    <section class="card" id="form"><h3>Pide tus días</h3><p class="mute">En la gráfica, toca en tu fila el primer día y luego el último.</p></section>
-    <section class="card"><h3 id="mineT">Solicitudes</h3><div id="mine"><p class="mute">Cargando…</p></div></section>
-  </aside>
-</div></main>
+</div><select id="person" hidden aria-hidden="true"></select></main>
+<section class="card" id="form"></section>
 
 <style>
 .band{padding-block:24px}
@@ -187,11 +185,6 @@ footer ul{margin:0;padding-left:20px;display:grid;gap:6px}
 footer b{color:var(--ink);font-weight:600}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}tr.alert td:first-child,tr.warn td:first-child{box-shadow:none}}
 </style>
-<section class="band" id="aprobaciones"><div class="wrap">
-  <h2>Aprobaciones de CSM</h2>
-  <p class="mute" style="margin-bottom:12px" id="apHint">Solicitudes de CSM que esperan la decisión de Cris.</p>
-  <div id="pend"><p class="mute">Cargando…</p></div>
-</div></section>
 <section class="band" id="cobertura"><div class="wrap">
   <h2>Coincidencias y cobertura</h2>
   <p class="mute" style="margin-bottom:12px">Todos los días hábiles en que alguien sale: si coincide con otras personas, si un área se queda sin gente o con una sola persona, o si no coincide con nadie. Incluye solicitudes pendientes, aprobadas y notificadas.</p>
@@ -203,6 +196,11 @@ footer b{color:var(--ink);font-weight:600}
     <li><span class="chip info">Coinciden entre áreas</span> Salen dos o más personas al mismo tiempo, de áreas distintas.</li>
     <li><span class="chip ok">Sin coincidencias</span> Solo sale una persona y no coincide con nadie.</li>
   </ul>
+</div></section>
+<section class="band" id="aprobaciones"><div class="wrap">
+  <h2>Aprobaciones de CSM</h2>
+  <p class="mute" style="margin-bottom:12px" id="apHint">Solicitudes de CSM que esperan la decisión de Cris.</p>
+  <div id="pend"><p class="mute">Cargando…</p></div>
 </div></section>
 <footer><div class="wrap"><h3 style="font-size:17px;margin-bottom:8px;color:var(--ink)">Cómo leer la gráfica</h3><ul>
 <li><b>Aprobaciones:</b> CSM pide aprobación de Cris; Líder, Implementaciones, Onboarding y Soporte solo notifican.</li>
@@ -373,7 +371,7 @@ function renderForm(){
   if(document.activeElement&&['note','backup'].includes(document.activeElement.id))return;
   const nv=$('note')?.value||'',bv=$('backup')?.value||'';
   f.classList.toggle('float',!!S.start);
-  if(!S.start){f.innerHTML='<h3>Pide tus días</h3><p class="mute">En la gráfica, toca en tu fila el primer día y luego el último. Aquí aparecerá tu solicitud.</p>';return}
+  if(!S.start){f.innerHTML='';return}
   const s=S.start,e=S.end||S.start,who=S.person,wd=workdays(s,e,CC(who)),nd=natural(s,e);
   const others=active().filter(r=>r.person!==who&&r.start<=e&&r.end>=s);
   const same=[...new Set(others.map(r=>r.person))];
@@ -402,11 +400,14 @@ function renderForm(){
   <div class="row"><button class="pri" id="send" ${can?'':'disabled'}>${who&&!NEEDS(who)?'Notificar vacaciones':'Pedir vacaciones'}</button><button id="clear">Limpiar</button></div>
   ${!who?'<p class="mute" style="margin-top:8px">Elige tu nombre arriba para enviar.</p>':''}
   ${wd===0?'<p class="mute" style="margin-top:8px">Tu selección no tiene días hábiles.</p>':''}
-  ${S.ready&&!S.online?'<p class="mute" style="margin-top:8px">No hay conexión con el servidor. Recarga la página.</p>':''}`;
+  ${S.ready&&!S.online?'<p class="mute" style="margin-top:8px">No hay conexión con el servidor. Recarga la página.</p>':''}
+  <h3 id="mineT" style="font-size:16px;margin:20px 0 4px;padding-top:14px;border-top:1px solid var(--line)">Solicitudes</h3><div id="mine"></div>`;
   $('note').value=nv;if($('backup'))$('backup').value=bv;
+  renderMine();
 }
 
 function renderMine(){
+  if(!$('mine')||!$('mineT'))return;
   $('mineT').textContent=S.person?'Solicitudes de '+S.person:'Solicitudes';
   if(!S.ready)return;
   if(!S.person){$('mine').innerHTML='<p class="mute">Elige tu nombre para ver tus solicitudes.</p>';return}
@@ -541,7 +542,7 @@ $('today').addEventListener('click',()=>{const t=new Date();vm=new Date(t.getFul
   document.addEventListener('mousemove',e=>{if(tip.style.display!=='block')return;const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+16;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-12;tip.style.left=x+'px';tip.style.top=y+'px'});
   document.addEventListener('scroll',()=>{tip.style.display='none'},true);
 }
-function info(t){for(const id of ['mine','cov','pend'])$(id).innerHTML=`<p class="mute">${esc(t)}</p>`}
+function info(t){for(const id of ['cov','pend'])if($(id))$(id).innerHTML=`<p class="mute">${esc(t)}</p>`}
 
 render();
 (async()=>{
