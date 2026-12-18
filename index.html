@@ -91,11 +91,11 @@ main{padding-block:28px 8px}
 .gt tr.me .nm{color:var(--orange);font-weight:700}
 .gt td.c{height:30px;cursor:pointer;border-left:1px solid var(--line);position:relative}
 .gt td.c.we{background:var(--soft);cursor:default}
-.gt td.c.hol{background:#d9cff5}
+.gt td.c.hol{background:#ffc9a3}
 .gt td.c i{position:absolute;inset:5px 2px;border-radius:5px;display:block}
 .gt td.c.approved i{background:#1f9d55}
 .gt td.c.pending i{background:repeating-linear-gradient(45deg,#f2b01e 0 4px,#f9d77e 4px 8px)}
-.gt td.c.rejected i{background:#e57373}
+.gt td.c.rejected i{background:#a68fd6}
 .gt td.c.notified i{background:#2e86de}
 .gt td.c.sel{box-shadow:inset 0 0 0 2px var(--orange);background:var(--sel)}
 .gt td.c.half i{clip-path:polygon(0 0,100% 0,0 100%)}
@@ -193,9 +193,9 @@ footer b{color:var(--ink);font-weight:600}
 </div></section>
 <footer><div class="wrap"><h3 style="font-size:17px;margin-bottom:8px;color:var(--ink)">Cómo leer la gráfica</h3><ul>
 <li><b>Aprobaciones:</b> CSM pide aprobación de Cris; Líder, Implementaciones, Onboarding y Soporte solo notifican.</li>
-<li><b>Colores de la gráfica:</b> verde = aprobado · amarillo rayado = pendiente · rojo = revisada (no aprobada) · azul = notificado · morado = feriado en el país de esa persona · gris = fin de semana.</li>
+<li><b>Colores de la gráfica:</b> verde = aprobado · amarillo rayado = pendiente · morado = revisada (no aprobada) · azul = notificado · naranja = feriado en el país de esa persona · gris = fin de semana.</li>
 <li><b>Punto rojo sobre el día:</b> un área se queda sin nadie. <b>Punto amarillo:</b> en CSM solo queda una persona.</li>
-<li><b>Feriados por país:</b> <span id="flags"></span>. Pasa el cursor sobre un día morado para ver de quién es el feriado; debajo de la gráfica está la lista de feriados del mes. Estos feriados se tomaron de calendarios publicados en internet; si falta alguno o alguno no aplica en Atom, escríbele directamente a Gaby Cid y se corrige.</li>
+<li><b>Feriados por país:</b> <span id="flags"></span>. Pasa el cursor sobre un día naranja para ver de quién es el feriado; debajo de la gráfica está la lista de feriados del mes. Estos feriados se tomaron de calendarios publicados en internet; si falta alguno o alguno no aplica en Atom, escríbele directamente a Gaby Cid y se corrige.</li>
 <li><b>Días hábiles:</b> lunes a viernes, sin contar los feriados del país de cada persona. El 24 y el 31 de diciembre Atom da medio día a toda la empresa, así que si los pides cuentan como medio día.</li>
 <li>Los días turísticos de Argentina para 2027 aún no se publican.</li>
 </ul></div></footer>
@@ -353,7 +353,7 @@ function renderCal(){
   $('cal').innerHTML=h+'</tbody>';
   const hk=Object.keys(HOLS).filter(k=>k.startsWith(key(new Date(y,m,1)).slice(0,7))).sort();
   $('hlist').innerHTML=hk.length?'<h3>Feriados de '+MES[m]+'</h3>'+hk.map(k=>`<div><b>${fmt(k)}</b> ${HOLS[k].map(x=>`<span>${flag(x.c)} ${CN[x.c]}: ${esc(x.t)}</span>`).join(' ')}</div>`).join(''):'';
-  $('legend').innerHTML=[['#1f9d55','Aprobado'],['repeating-linear-gradient(45deg,#f2b01e 0 4px,#f9d77e 4px 8px)','Pendiente'],['#e57373','Revisada'],['#2e86de','Notificado'],['#d9cff5','Feriado'],['var(--soft)','Fin de semana']].map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
+  $('legend').innerHTML=[['#1f9d55','Aprobado'],['repeating-linear-gradient(45deg,#f2b01e 0 4px,#f9d77e 4px 8px)','Pendiente'],['#a68fd6','Revisada'],['#2e86de','Notificado'],['#ffc9a3','Feriado'],['var(--soft)','Fin de semana']].map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
 }
 
 function renderForm(){
