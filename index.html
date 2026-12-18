@@ -91,6 +91,7 @@ main{padding-block:28px 8px}
 .gt tr.me .nm{color:var(--orange);font-weight:700}
 .gt td.c{height:30px;cursor:pointer;border-left:1px solid var(--line);position:relative}
 .gt td.c.we{background:var(--soft);cursor:default}
+.gt td.mon,.gt th.mon{border-left:2px solid #cfcfcf}
 .gt td.c.hol{background:#ffc9a3}
 .gt td.c i{position:absolute;inset:5px 2px;border-radius:5px;display:block}
 .gt td.c.approved i{background:#1f9d55}
@@ -193,7 +194,7 @@ footer b{color:var(--ink);font-weight:600}
 </div></section>
 <footer><div class="wrap"><h3 style="font-size:17px;margin-bottom:8px;color:var(--ink)">Cómo leer la gráfica</h3><ul>
 <li><b>Aprobaciones:</b> CSM pide aprobación de Cris; Líder, Implementaciones, Onboarding y Soporte solo notifican.</li>
-<li><b>Colores de la gráfica:</b> verde = aprobado · amarillo rayado = pendiente · morado = revisada (no aprobada) · azul = notificado · naranja = feriado en el país de esa persona · gris = fin de semana.</li>
+<li><b>Colores de la gráfica:</b> verde = aprobado · amarillo rayado = pendiente · morado = revisada (no aprobada) · azul = notificado · naranja = feriado en el país de esa persona. La gráfica muestra solo de lunes a viernes; la línea más gruesa marca el inicio de cada semana.</li>
 <li><b>Punto rojo sobre el día:</b> un área se queda sin nadie. <b>Punto amarillo:</b> en CSM solo queda una persona.</li>
 <li><b>Feriados por país:</b> <span id="flags"></span>. Pasa el cursor sobre un día naranja para ver de quién es el feriado; debajo de la gráfica está la lista de feriados del mes. Estos feriados se tomaron de calendarios publicados en internet; si falta alguno o alguno no aplica en Atom, escríbele directamente a Gaby Cid y se corrige.</li>
 <li><b>Días hábiles:</b> lunes a viernes, sin contar los feriados del país de cada persona. El 24 y el 31 de diciembre Atom da medio día a toda la empresa, así que si los pides cuentan como medio día.</li>
@@ -327,14 +328,14 @@ function renderCal(){
   $('prev').disabled=vm<=MIN;$('next').disabled=vm>=MAX;
   const y=vm.getFullYear(),m=vm.getMonth(),dim=new Date(y,m+1,0).getDate();
   const DW=['D','L','M','M','J','V','S'];
-  const days=[];for(let d=1;d<=dim;d++){const dt=new Date(y,m,d),k=key(dt),w=dt.getDay();days.push({d,k,wk:w===0||w===6,dw:DW[w]})}
+  const days=[];for(let d=1;d<=dim;d++){const dt=new Date(y,m,d),k=key(dt),w=dt.getDay();if(w===0||w===6)continue;days.push({d,k,wk:false,dw:DW[w],mon:w===1&&days.length>0})}
   const reqs=all();
   let h='<colgroup><col class="cn">'+days.map(()=>'<col>').join('')+'</colgroup><thead><tr><th class="nm">Área / persona</th>'+days.map(x=>{
     const lv=COV.days[x.k]?.level,al=lv==='alert'||lv==='warn';
     const tip=al?COV.days[x.k].msgs.filter(q=>q.l!=='info').map(q=>q.t).join(' · '):'';
-    return `<th class="${x.wk?'we':''} ${x.k===today?'today':''}"${tip?` data-tip="${esc(fmt(x.k)+': '+tip)}"`:''}>${x.dw}<br>${x.d}${al?`<i style="background:${lv==='alert'?'var(--red)':'#d4a000'}"></i>`:''}</th>`}).join('')+'</tr></thead><tbody>';
+    return `<th class="${x.mon?'mon':''} ${x.k===today?'today':''}"${tip?` data-tip="${esc(fmt(x.k)+': '+tip)}"`:''}>${x.dw}<br>${x.d}${al?`<i style="background:${lv==='alert'?'var(--red)':'#d4a000'}"></i>`:''}</th>`}).join('')+'</tr></thead><tbody>';
   for(const a of AREAS){
-    h+=`<tr class="ar"><td class="nm">${esc(a)}</td><td colspan="${dim}"></td></tr>`;
+    h+=`<tr class="ar"><td class="nm">${esc(a)}</td><td colspan="${days.length}"></td></tr>`;
     for(const n of MEMBERS(a)){
       const cc=CC(n),mine=reqs.filter(r=>r.person===n);
       h+=`<tr class="${n===S.person?'me':''}"><th class="nm" scope="row">${esc(n)}</th>`+days.map(x=>{
@@ -346,14 +347,14 @@ function renderCal(){
         if(hol)tips.push(`Feriado en ${CN[cc]}: ${hol} (${n})`);
         if(r)tips.push(`${n} · ${STAT[r.status]} · ${fmtRange(r.start,r.end)}`);
         if(HALF(x.k))tips.push('½ día para toda la empresa');
-        const cls=['c',hol?'hol':'',r?r.status:'',sel?'sel':'',r&&HALF(x.k)?'half':''].join(' ');
+        const cls=['c',x.mon?'mon':'',hol?'hol':'',r?r.status:'',sel?'sel':'',r&&HALF(x.k)?'half':''].join(' ');
         return `<td class="${cls}" data-k="${x.k}" data-p="${esc(n)}"${tips.length?` data-tip="${esc(fmt(x.k)+' · '+tips.join(' · '))}"`:''}>${r?'<i></i>':''}</td>`}).join('')+'</tr>';
     }
   }
   $('cal').innerHTML=h+'</tbody>';
   const hk=Object.keys(HOLS).filter(k=>k.startsWith(key(new Date(y,m,1)).slice(0,7))).sort();
   $('hlist').innerHTML=hk.length?'<h3>Feriados de '+MES[m]+'</h3>'+hk.map(k=>`<div><b>${fmt(k)}</b> ${HOLS[k].map(x=>`<span>${flag(x.c)} ${CN[x.c]}: ${esc(x.t)}</span>`).join(' ')}</div>`).join(''):'';
-  $('legend').innerHTML=[['#1f9d55','Aprobado'],['repeating-linear-gradient(45deg,#f2b01e 0 4px,#f9d77e 4px 8px)','Pendiente'],['#a68fd6','Revisada'],['#2e86de','Notificado'],['#ffc9a3','Feriado'],['var(--soft)','Fin de semana']].map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
+  $('legend').innerHTML=[['#1f9d55','Aprobado'],['repeating-linear-gradient(45deg,#f2b01e 0 4px,#f9d77e 4px 8px)','Pendiente'],['#a68fd6','Revisada'],['#2e86de','Notificado'],['#ffc9a3','Feriado']].map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
 }
 
 function renderForm(){
