@@ -53,7 +53,9 @@ header p{margin:8px 0 0;max-width:54ch}
 
 <style>
 main{padding-block:28px 8px}
-.top{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:28px;align-items:start}
+.top{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start}
+.top aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;align-items:start}
+.top aside .card{margin:0}
 @media(max-width:880px){.top{grid-template-columns:minmax(0,1fr)}}
 .calhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .calhead h2{margin:0;font-size:32px;text-transform:capitalize}
@@ -75,9 +77,32 @@ main{padding-block:28px 8px}
 .dot{width:12px;height:12px;border-radius:50%;border:2.5px solid;display:inline-block}
 .dot.p{background:transparent!important}
 @media(max-width:600px){.day{min-height:58px;padding:4px}.day .h{display:none}.dot{width:9px;height:9px;border-width:2px}.calhead h2{font-size:24px}.day .flag{width:14px;height:14px;font-size:10px;line-height:14px}}
+.gwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.gt{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;min-width:820px;table-layout:fixed}
+.gt col.cn{width:140px}
+.gt th,.gt td{padding:0;border-bottom:1px solid var(--line);text-align:center}
+.gt thead th{font-weight:600;color:var(--mute);padding:6px 0 5px;font-size:12px;line-height:1.15;background:var(--bg)}
+.gt thead th.we{background:var(--soft)}
+.gt thead th.today{color:var(--orange)}
+.gt thead th i{display:block;width:6px;height:6px;border-radius:50%;margin:3px auto 0}
+.gt .nm{position:sticky;left:0;z-index:1;background:var(--bg);text-align:left;padding:6px 10px;white-space:nowrap;font-weight:500;color:var(--ink);font-size:14px;border-right:1px solid var(--line);min-width:130px}
+.gt .ar td{background:var(--soft);text-align:left;padding:5px 10px;font-weight:700;font-size:12px;color:var(--mute)}
+.gt .ar td.nm{background:var(--soft)}
+.gt tr.me .nm{color:var(--orange);font-weight:700}
+.gt td.c{height:30px;cursor:pointer;border-left:1px solid var(--line);position:relative}
+.gt td.c.we{background:var(--soft);cursor:default}
+.gt td.c.hol{background:#d9cff5}
+.gt td.c i{position:absolute;inset:5px 2px;border-radius:5px;display:block}
+.gt td.c.approved i{background:#1f9d55}
+.gt td.c.pending i{background:repeating-linear-gradient(45deg,#f2b01e 0 4px,#f9d77e 4px 8px)}
+.gt td.c.rejected i{background:#e57373}
+.gt td.c.notified i{background:#2e86de}
+.gt td.c.sel{box-shadow:inset 0 0 0 2px var(--orange);background:var(--sel)}
+.gt td.c.half i{clip-path:polygon(0 0,100% 0,0 100%)}
+#tip{position:fixed;z-index:30;pointer-events:none;background:#0c0c0c;color:#fff;font-size:13px;line-height:1.4;padding:7px 10px;border-radius:8px;max-width:280px;display:none}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:13px;color:var(--mute)}
 .legend b{color:var(--ink);font-weight:600;margin-right:2px}
-.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.legend i{display:inline-block;width:14px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .hlist{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;font-size:14px}
 .hlist h3{font-size:17px;margin-bottom:8px}
 .hlist div{padding:5px 0;border-bottom:1px solid var(--line)}
@@ -107,14 +132,13 @@ label{display:block;font-size:14px;font-weight:600;margin:0 0 4px}
     <div id="fx"><svg width="56" height="48" viewBox="0 0 70 56" aria-hidden="true"><g fill="#fff"><path d="M14 6l2.2 6.3L22 14l-5.8 1.7L14 22l-2.2-6.3L6 14l5.8-1.7z"/><path d="M52 4l1.6 4.4L58 10l-4.4 1.6L52 16l-1.6-4.4L46 10l4.4-1.6z" opacity=".8"/><path d="M40 30l2.6 7.4L50 40l-7.4 2.6L40 50l-2.6-7.4L30 40l7.4-2.6z"/><circle cx="62" cy="34" r="2"/><circle cx="26" cy="44" r="1.6" opacity=".8"/></g></svg>
       <div><b>Felices fiestas y un próspero 2027</b><p>Gracias por todo lo que construimos juntos este año. Que estas fiestas vengan llenas de descanso y momentos con quienes más quieren, y que el 2027 les traiga éxito en el trabajo, salud y abundancia. Con cariño, POD de Educación y Retail.</p></div></div>
     <div class="calhead"><h2 id="mt">diciembre 2026</h2><div class="nav"><button id="prev" aria-label="Mes anterior">←</button><button id="today">Hoy</button><button id="next" aria-label="Mes siguiente">→</button></div></div>
-    <div class="grid"><div class="dow">Lun</div><div class="dow">Mar</div><div class="dow">Mié</div><div class="dow">Jue</div><div class="dow">Vie</div><div class="dow">Sáb</div><div class="dow">Dom</div></div>
-    <div class="grid" id="cal" style="margin-top:4px"></div>
+    <div class="gwrap"><table class="gt" id="cal"></table></div>
     <div class="legend" id="legend"></div>
     <div class="hlist" id="hlist"></div>
   </section>
   <aside>
     <section class="card"><label for="person">¿Quién pide?</label><select id="person"></select></section>
-    <section class="card" id="form"><h3>Pide tus días</h3><p class="mute">Toca el primer día y luego el último en el calendario.</p></section>
+    <section class="card" id="form"><h3>Pide tus días</h3><p class="mute">En la gráfica, toca en tu fila el primer día y luego el último.</p></section>
     <section class="card"><h3 id="mineT">Solicitudes</h3><div id="mine"><p class="mute">Cargando…</p></div></section>
   </aside>
 </div></main>
@@ -167,21 +191,16 @@ footer b{color:var(--ink);font-weight:600}
     <li><span class="chip ok">Sin coincidencias</span> Solo sale una persona y no coincide con nadie.</li>
   </ul>
 </div></section>
-<section class="band"><div class="wrap"><h2 id="gt">Quién sale este mes</h2><div id="gantt"><p class="mute">Cargando…</p></div></div></section>
-<section class="band"><div class="wrap two">
-  <div><h2>Por aprobar</h2><div id="pend"><p class="mute">Cargando…</p></div></div>
-  <div><h2>Días por persona en 2027</h2><div id="sum"><p class="mute">Cargando…</p></div></div>
-</div></section>
-<footer><div class="wrap"><h3 style="font-size:17px;margin-bottom:8px;color:var(--ink)">Cómo leer el calendario</h3><ul>
+<footer><div class="wrap"><h3 style="font-size:17px;margin-bottom:8px;color:var(--ink)">Cómo leer la gráfica</h3><ul>
 <li><b>Aprobaciones:</b> CSM pide aprobación de Cris; Líder, Implementaciones, Onboarding y Soporte solo notifican.</li>
-<li><b>Puntos de color:</b> relleno = aprobado o notificado · con contorno = pendiente.</li>
-<li><b>Borde rojo:</b> un área se queda sin nadie.</li>
-<li><b>Borde amarillo:</b> en CSM solo queda una persona.</li>
-<li><b>Feriados por país:</b> <span id="flags"></span>. Debajo del calendario está la lista de feriados del mes con su nombre. Estos feriados se tomaron de calendarios publicados en internet; si falta alguno o alguno no aplica en Atom, escríbele directamente a Gaby Cid y se corrige.</li>
+<li><b>Colores de la gráfica:</b> verde = aprobado · amarillo rayado = pendiente · rojo = revisada (no aprobada) · azul = notificado · morado = feriado en el país de esa persona · gris = fin de semana.</li>
+<li><b>Punto rojo sobre el día:</b> un área se queda sin nadie. <b>Punto amarillo:</b> en CSM solo queda una persona.</li>
+<li><b>Feriados por país:</b> <span id="flags"></span>. Pasa el cursor sobre un día morado para ver de quién es el feriado; debajo de la gráfica está la lista de feriados del mes. Estos feriados se tomaron de calendarios publicados en internet; si falta alguno o alguno no aplica en Atom, escríbele directamente a Gaby Cid y se corrige.</li>
 <li><b>Días hábiles:</b> lunes a viernes, sin contar los feriados del país de cada persona. El 24 y el 31 de diciembre Atom da medio día a toda la empresa, así que si los pides cuentan como medio día.</li>
 <li>Los días turísticos de Argentina para 2027 aún no se publican.</li>
 </ul></div></footer>
 <div id="toast" role="status"></div>
+<div id="tip" role="tooltip"></div>
 
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script>
@@ -306,34 +325,42 @@ function renderCal(){
   $('mt').textContent=MES[vm.getMonth()]+' '+vm.getFullYear();
   $('fx').style.display=vm.getMonth()===11?'flex':'none';
   $('prev').disabled=vm<=MIN;$('next').disabled=vm>=MAX;
-  const y=vm.getFullYear(),m=vm.getMonth(),off=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate();
-  const reqs=active();
-  let h='';
-  for(let i=0;i<off;i++)h+='<div class="day out"></div>';
-  for(let d=1;d<=dim;d++){
-    const dt=new Date(y,m,d),k=key(dt),w=dt.getDay();
-    const wk=w===0||w===6;
-    const on=wk?[]:reqs.filter(r=>r.start<=k&&r.end>=k);
-    const inSel=!wk&&S.start&&(k===S.start||(S.end&&k>=S.start&&k<=S.end));
-    const lv=COV.days[k]?.level;
-    const cls=['day',(w===0||w===6)?'we':'',k===today?'today':'',inSel?'in':'',lv==='alert'||lv==='warn'?lv:''].join(' ');
-    const dots=on.map(r=>{const c=color(r.person);return `<i class="dot${r.status==='pending'?' p':''}" style="background:${c};border-color:${c}" title="${esc(r.person)} · ${STAT[r.status]}"></i>`}).join('');
-    const hs=HOLS[k]||[];
-    const hl=hs.map(x=>flag(x.c)).join('')+(hs.length===1?' '+esc(hs[0].t):'')+(HALF(k)&&isWork(k)?'<br><b style="color:var(--orange)">½ día Atom</b>':'');
-    const tip=[...(COV.days[k]?COV.days[k].msgs.filter(x=>x.l!=='info').map(x=>x.t):[]),...hs.map(x=>'Feriado '+CN[x.c]+': '+x.t)].join(', ');
-    h+=`<button class="${cls}" data-k="${k}" aria-label="${d} de ${MES[m]}${on.length?', '+on.length+' fuera':''}${tip?', '+esc(tip):''}"${tip?` title="${esc(tip)}"`:''}><span class="n">${d}</span>${(lv==='alert'||lv==='warn')?'<span class="flag">!</span>':''}${(hs.length||(HALF(k)&&isWork(k)))?`<span class="h">${hl}</span>`:''}<span class="dots">${dots}</span></button>`;
+  const y=vm.getFullYear(),m=vm.getMonth(),dim=new Date(y,m+1,0).getDate();
+  const DW=['D','L','M','M','J','V','S'];
+  const days=[];for(let d=1;d<=dim;d++){const dt=new Date(y,m,d),k=key(dt),w=dt.getDay();days.push({d,k,wk:w===0||w===6,dw:DW[w]})}
+  const reqs=all();
+  let h='<colgroup><col class="cn">'+days.map(()=>'<col>').join('')+'</colgroup><thead><tr><th class="nm">Área / persona</th>'+days.map(x=>{
+    const lv=COV.days[x.k]?.level,al=lv==='alert'||lv==='warn';
+    const tip=al?COV.days[x.k].msgs.filter(q=>q.l!=='info').map(q=>q.t).join(' · '):'';
+    return `<th class="${x.wk?'we':''} ${x.k===today?'today':''}"${tip?` data-tip="${esc(fmt(x.k)+': '+tip)}"`:''}>${x.dw}<br>${x.d}${al?`<i style="background:${lv==='alert'?'var(--red)':'#d4a000'}"></i>`:''}</th>`}).join('')+'</tr></thead><tbody>';
+  for(const a of AREAS){
+    h+=`<tr class="ar"><td class="nm">${esc(a)}</td><td colspan="${dim}"></td></tr>`;
+    for(const n of MEMBERS(a)){
+      const cc=CC(n),mine=reqs.filter(r=>r.person===n);
+      h+=`<tr class="${n===S.person?'me':''}"><th class="nm" scope="row">${esc(n)}</th>`+days.map(x=>{
+        if(x.wk)return '<td class="c we"></td>';
+        const hol=cc&&H[cc]&&H[cc][x.k];
+        const r=isOff(x.k,cc)?null:mine.find(q=>q.start<=x.k&&q.end>=x.k);
+        const sel=n===S.person&&S.start&&(x.k===S.start||(S.end&&x.k>=S.start&&x.k<=S.end));
+        const tips=[];
+        if(hol)tips.push(`Feriado en ${CN[cc]}: ${hol} (${n})`);
+        if(r)tips.push(`${n} · ${STAT[r.status]} · ${fmtRange(r.start,r.end)}`);
+        if(HALF(x.k))tips.push('½ día para toda la empresa');
+        const cls=['c',hol?'hol':'',r?r.status:'',sel?'sel':'',r&&HALF(x.k)?'half':''].join(' ');
+        return `<td class="${cls}" data-k="${x.k}" data-p="${esc(n)}"${tips.length?` data-tip="${esc(fmt(x.k)+' · '+tips.join(' · '))}"`:''}>${r?'<i></i>':''}</td>`}).join('')+'</tr>';
+    }
   }
-  $('cal').innerHTML=h;
+  $('cal').innerHTML=h+'</tbody>';
   const hk=Object.keys(HOLS).filter(k=>k.startsWith(key(new Date(y,m,1)).slice(0,7))).sort();
   $('hlist').innerHTML=hk.length?'<h3>Feriados de '+MES[m]+'</h3>'+hk.map(k=>`<div><b>${fmt(k)}</b> ${HOLS[k].map(x=>`<span>${flag(x.c)} ${CN[x.c]}: ${esc(x.t)}</span>`).join(' ')}</div>`).join(''):'';
-  $('legend').innerHTML=AREAS.map(a=>`<span><b>${esc(a)}:</b> ${MEMBERS(a).map(n=>`<span style="white-space:nowrap;margin-right:10px"><i style="background:${color(n)}"></i>${esc(n)}</span>`).join('')}</span>`).join('');
+  $('legend').innerHTML=[['#1f9d55','Aprobado'],['repeating-linear-gradient(45deg,#f2b01e 0 4px,#f9d77e 4px 8px)','Pendiente'],['#e57373','Revisada'],['#2e86de','Notificado'],['#d9cff5','Feriado'],['var(--soft)','Fin de semana']].map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
 }
 
 function renderForm(){
   const f=$('form');
   if(document.activeElement&&['note','backup'].includes(document.activeElement.id))return;
   const nv=$('note')?.value||'',bv=$('backup')?.value||'';
-  if(!S.start){f.innerHTML='<h3>Pide tus días</h3><p class="mute">Toca el primer día y luego el último en el calendario.</p>';return}
+  if(!S.start){f.innerHTML='<h3>Pide tus días</h3><p class="mute">En la gráfica, toca en tu fila el primer día y luego el último.</p>';return}
   const s=S.start,e=S.end||S.start,who=S.person,wd=workdays(s,e,CC(who)),nd=natural(s,e);
   const others=active().filter(r=>r.person!==who&&r.start<=e&&r.end>=s);
   const same=[...new Set(others.map(r=>r.person))];
@@ -382,7 +409,7 @@ function renderCov(){
   $('cov').innerHTML=`<table class="stack"><thead><tr><th>Fechas</th><th>Quiénes salen</th><th>Áreas sin gente</th><th>Áreas con una sola persona</th><th>Nivel</th></tr></thead><tbody>${segs.map(g=>{
     const ppl=[...g.off.entries()].sort((a,b)=>TEAM.findIndex(p=>p.n===a[0])-TEAM.findIndex(p=>p.n===b[0]));
     return `<tr class="${g.iss.level}"><td><b>${fmtRange(g.start,g.end)}</b><small>${g.n===0.5?'medio día':fN(g.n)+' '+(g.n===1?'día hábil':'días hábiles')}</small></td>
-    <td>${ppl.map(([n,s])=>`<span style="white-space:nowrap"><i class="dot${s==='pending'?' p':''}" style="background:${color(n)};border-color:${color(n)};vertical-align:-1px;margin-right:4px"></i>${esc(n)}${s==='pending'?' <small style="display:inline">(pend.)</small>':''}</span>`).join(', ')}</td>
+    <td>${ppl.map(([n,s])=>{const rq=S.leader&&NEEDS(n)?active().filter(r=>r.person===n&&r.start<=g.end&&r.end>=g.start&&(r.status==='pending'||r.status==='approved')):[];return `<div style="margin-bottom:6px"><span style="white-space:nowrap"><i class="dot${s==='pending'?' p':''}" style="background:${color(n)};border-color:${color(n)};vertical-align:-1px;margin-right:4px"></i>${esc(n)}${s==='pending'?' <small style="display:inline">(pend.)</small>':''}</span>${rq.map(r=>`<small style="display:block">${fmtRange(r.start,r.end)}</small>${actions(r)}`).join('')}</div>`}).join('')}</td>
     <td>${g.iss.empty.length?g.iss.empty.map(a=>{const rs=[...new Set(active().filter(r=>P[r.person]?.a===a&&r.start<=g.end&&r.end>=g.start&&r.backup).map(r=>r.backup))];return `<div style="margin-bottom:8px"><b style="color:var(--red);display:block">${esc(a)}</b><small>Responsable: ${rs.length?esc(rs.join(', ')):'sin definir'}</small></div>`}).join(''):'<span class="mute">—</span>'}</td>
     <td>${g.iss.single.length?g.iss.single.map(x=>`${esc(x.a)}: <b>${esc(x.who)}</b>`).join('<br>'):'<span class="mute">—</span>'}</td>
     <td><span style="display:flex;flex-wrap:wrap;gap:4px">${g.iss.tags.map(t=>chip(t,lab[t])).join('')}</span></td></tr>`}).join('')}</tbody></table>`;
@@ -396,39 +423,6 @@ function renderBanner(){
   $('bannerTxt').innerHTML=`Alerta de cobertura: ${esc(txt)}${al.length>3?' · y '+(al.length-3)+' más':''}. <a href="#cobertura">Ver detalle</a>`;
 }
 
-function renderGantt(){
-  const y=vm.getFullYear(),m=vm.getMonth(),dim=new Date(y,m+1,0).getDate();
-  const ms=key(new Date(y,m,1)),me=key(new Date(y,m,dim));
-  $('gt').textContent='Quién sale en '+MES[m]+' '+y;
-  if(!S.ready)return;
-  const rows=all().filter(r=>r.start<=me&&r.end>=ms).sort((a,b)=>TEAM.findIndex(p=>p.n===a.person)-TEAM.findIndex(p=>p.n===b.person)||(a.start<b.start?-1:1));
-  if(!rows.length){$('gantt').innerHTML='<p class="mute">Nadie ha pedido días este mes.</p>';return}
-  const ticks=[1,5,10,15,20,25,dim].map(d=>`<span style="left:${(d-.5)/dim*100}%">${d}</span>`).join('');
-  $('gantt').innerHTML=`<div class="axis"><div></div><div class="ticks">${ticks}</div></div>`+rows.map(r=>{
-    const a=r.start<ms?1:parse(r.start).getDate(),b=r.end>me?dim:parse(r.end).getDate(),c=color(r.person);
-    return `<div class="gr"><div class="gl"><b>${esc(r.person)}</b> ${chip(r.status)}<small>${esc(P[r.person]?.a||'')} · ${fmtRange(r.start,r.end)} · ${fN(r.days)} días hábiles${r.note?' · '+esc(r.note):''}${r.backup?' · Responsable: '+esc(r.backup):''}</small>${actions(r)}</div>
-    <div class="track" style="--d:${dim}">${(()=>{const runs=[];let st=null;for(let d=a;d<=b;d++){const w=new Date(y,m,d).getDay(),wk=w===0||w===6;if(!wk&&st===null)st=d;if((wk||d===b)&&st!==null){runs.push([st,wk?d-1:d]);st=null}}return runs.map((x,i)=>`<div class="bar ${r.status}" style="left:${(x[0]-1)/dim*100}%;width:${(x[1]-x[0]+1)/dim*100}%;background:${c};border-color:${c}">${i===0?fN(r.days)+' d':''}</div>`).join('')})()}</div></div>`}).join('');
-}
-
-function renderPending(){
-  if(!S.ready)return;
-  const p=all().filter(r=>r.status==='pending');
-  $('pend').innerHTML=p.length?p.map(r=>{
-    let worst='';for(let d=parse(r.start);key(d)<=r.end;d=addD(d,1)){const l=COV.days[key(d)]?.level;if(l==='alert'){worst='alert';break}if(l==='warn')worst='warn'}
-    return `<div class="item"><div class="gl"><b><i class="dot" style="vertical-align:-1px;margin-right:6px;background:${color(r.person)};border-color:${color(r.person)}"></i>${esc(r.person)}</b> ${worst?chip(worst,worst==='alert'?'Sin cobertura':'Cobertura mínima en CSM'):''}<small>${esc(P[r.person]?.a||'')} · ${fmtY(r.start)}${r.start!==r.end?' → '+fmtY(r.end):''} · ${fN(r.days)} días hábiles${r.note?' · '+esc(r.note):''}</small>${S.leader?actions(r):'<small>Esperando aprobación'+(S.apName?' de '+esc(S.apName):' del líder')+'</small>'}</div></div>`}).join(''):'<p class="mute">No hay solicitudes pendientes.</p>';
-}
-
-function renderSum(){
-  if(!S.ready)return;
-  const per={};for(const p of TEAM)per[p.n]={a:0,p:0,list:[]};
-  for(const r of active()){const n=clipDays(r,'2027-01-01','2027-12-31');if(!n||!per[r.person])continue;const o=per[r.person];o[r.status==='pending'?'p':'a']+=n;o.list.push(r)}
-  const mx=Math.max(15,...TEAM.map(p=>per[p.n].a+per[p.n].p));
-  $('sum').innerHTML=`<table class="stack"><thead><tr><th>Persona</th><th>Días que pide</th><th>Total</th></tr></thead><tbody>${TEAM.map(p=>{const o=per[p.n],c=color(p.n);
-    return `<tr><td><b style="font-weight:600"><i class="dot" style="vertical-align:-1px;margin-right:6px;background:${c};border-color:${c}"></i>${esc(p.n)}</b><small>${esc(p.a)}</small></td>
-    <td>${o.list.length?o.list.map(r=>`<span style="white-space:nowrap">${fmtRange(r.start,r.end)} <small style="display:inline;font-weight:600;color:${r.status==='approved'?'light-dark(#13804a,#6fe3a5)':r.status==='notified'?'light-dark(#1b4d8c,#9cc4ff)':'var(--amb)'}">(${r.status==='approved'?'aprobado':r.status==='notified'?'notificado':'pendiente'})</small></span>`).join('<br>'):'<span class="mute">—</span>'}</td>
-    <td style="min-width:110px"><div class="sbar"><i style="width:${o.a/mx*100}%;background:${c}"></i><i style="width:${o.p/mx*100}%;background:${c};opacity:.35"></i></div><small>${fN(o.a)} ${NEEDS(p.n)?'aprob.':'notif.'}${o.p?' · '+fN(o.p)+' pend.':''}</small></td></tr>`}).join('')}</tbody></table><p class="mute" style="font-size:13px;margin-top:8px">Barra sólida: aprobados o notificados · barra clara: pendientes.</p>`;
-}
-
 function renderKpis(){
   if(!S.ready)return;
   const a=all();
@@ -436,10 +430,10 @@ function renderKpis(){
   $('k2').textContent=a.filter(r=>r.status==='pending').length;
   $('k4').textContent=a.filter(r=>r.status==='notified').length;
   $('k3').textContent=COV.segs.filter(g=>g.end>=today&&(g.iss.level==='alert'||g.iss.level==='warn')).length;
-  if(S.leader)$('who').textContent='Puedes aprobar o rechazar solicitudes desde la gráfica o la lista de pendientes.';
+  if(S.leader)$('who').textContent='Puedes aprobar o no aprobar las solicitudes de CSM desde la tabla de coincidencias.';
 }
 
-function render(){const fl=$('flags');if(fl&&!fl.innerHTML)fl.innerHTML=Object.keys(CN).map(c=>flag(c)+' '+CN[c]).join(' · ');computeCoverage();renderPersonSel();renderCal();renderForm();renderMine();renderBanner();renderCov();renderGantt();renderPending();renderSum();renderKpis()}
+function render(){const fl=$('flags');if(fl&&!fl.innerHTML)fl.innerHTML=Object.keys(CN).map(c=>flag(c)+' '+CN[c]).join(' · ');computeCoverage();renderPersonSel();renderCal();renderForm();renderMine();renderBanner();renderCov();renderKpis()}
 
 async function submit(){
   const s=S.start,e=S.end||S.start,note=($('note')?.value||'').trim().slice(0,120),who=S.person;
@@ -486,10 +480,11 @@ async function load(){
   S.leader=!!d.approver;S.apName='Cris';S.online=true;S.ready=true;render();
 }
 
-$('person').addEventListener('change',e=>{S.person=P[e.target.value]?e.target.value:'';try{localStorage.setItem('vac_person',S.person)}catch(x){}renderForm();renderMine()});
+$('person').addEventListener('change',e=>{S.person=P[e.target.value]?e.target.value:'';try{localStorage.setItem('vac_person',S.person)}catch(x){}S.start=S.end=null;renderCal();renderForm();renderMine()});
 $('cal').addEventListener('click',e=>{
-  const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
-  if(!S.start||S.end){S.start=k;S.end=null}else if(k>=S.start)S.end=k;else S.start=k;
+  const b=e.target.closest('td[data-k]');if(!b)return;const k=b.dataset.k,p=b.dataset.p;
+  if(P[p]&&p!==S.person){S.person=p;$('person').value=p;try{localStorage.setItem('vac_person',p)}catch(x){}S.start=k;S.end=null;renderMine()}
+  else if(!S.start||S.end){S.start=k;S.end=null}else if(k>=S.start)S.end=k;else S.start=k;
   renderCal();const n=$('note');if(n&&document.activeElement===n)n.blur();renderForm();
 });
 $('form').addEventListener('click',e=>{
@@ -513,11 +508,17 @@ document.addEventListener('click',async e=>{
     try{await api('/api/requests?id='+encodeURIComponent(t.dataset.del),{method:'DELETE'});await load();toast('Solicitud cancelada.')}catch(err){toast('No se pudo cancelar.')}
   }
 });
-$('prev').addEventListener('click',()=>{if(vm>MIN){vm=new Date(vm.getFullYear(),vm.getMonth()-1,1);renderCal();renderGantt()}});
-$('next').addEventListener('click',()=>{if(vm<MAX){vm=new Date(vm.getFullYear(),vm.getMonth()+1,1);renderCal();renderGantt()}});
-$('today').addEventListener('click',()=>{const t=new Date();vm=new Date(t.getFullYear(),t.getMonth(),1);if(vm<MIN)vm=MIN;if(vm>MAX)vm=MAX;renderCal();renderGantt()});
+$('prev').addEventListener('click',()=>{if(vm>MIN){vm=new Date(vm.getFullYear(),vm.getMonth()-1,1);renderCal()}});
+$('next').addEventListener('click',()=>{if(vm<MAX){vm=new Date(vm.getFullYear(),vm.getMonth()+1,1);renderCal()}});
+$('today').addEventListener('click',()=>{const t=new Date();vm=new Date(t.getFullYear(),t.getMonth(),1);if(vm<MIN)vm=MIN;if(vm>MAX)vm=MAX;renderCal()});
 
-function info(t){for(const id of ['mine','cov','gantt','pend','sum'])$(id).innerHTML=`<p class="mute">${esc(t)}</p>`}
+{
+  const tip=$('tip');
+  document.addEventListener('mouseover',e=>{const t=e.target.closest('[data-tip]');if(!t){tip.style.display='none';return}tip.textContent=t.dataset.tip;tip.style.display='block'});
+  document.addEventListener('mousemove',e=>{if(tip.style.display!=='block')return;const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+16;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-12;tip.style.left=x+'px';tip.style.top=y+'px'});
+  document.addEventListener('scroll',()=>{tip.style.display='none'},true);
+}
+function info(t){for(const id of ['mine','cov'])$(id).innerHTML=`<p class="mute">${esc(t)}</p>`}
 
 render();
 (async()=>{
