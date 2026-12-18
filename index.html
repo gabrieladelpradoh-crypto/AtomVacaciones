@@ -357,8 +357,9 @@ function renderCal(){
         if(hol)tips.push(`Feriado en ${CN[cc]}: ${hol} (${n})`);
         if(r)tips.push(`${n} · ${STAT[r.status]} · ${fmtRange(r.start,r.end)}`);
         if(HALF(x.k))tips.push('½ día para toda la empresa');
-        const cls=['c',x.mon?'mon':'',hol?'hol':'',r?r.status:'',sel?'sel':'',r&&HALF(x.k)?'half':''].join(' ');
-        return `<td class="${cls}" data-k="${x.k}" data-p="${esc(n)}"${tips.length?` data-tip="${esc(fmt(x.k)+' · '+tips.join(' · '))}"`:''}>${r?'<i></i>':''}</td>`}).join('')+'</tr>';
+        const co=!r&&HALF(x.k)&&!isOff(x.k,cc);
+        const cls=['c',x.mon?'mon':'',hol?'hol':'',r?r.status:'',co?'approved':'',sel?'sel':'',(r||co)&&HALF(x.k)?'half':''].join(' ');
+        return `<td class="${cls}" data-k="${x.k}" data-p="${esc(n)}"${tips.length?` data-tip="${esc(fmt(x.k)+' · '+tips.join(' · '))}"`:''}>${r||co?'<i></i>':''}</td>`}).join('')+'</tr>';
     }
   }
   $('cal').innerHTML=h+'</tbody>';
