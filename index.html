@@ -383,7 +383,7 @@ function renderCov(){
     const ppl=[...g.off.entries()].sort((a,b)=>TEAM.findIndex(p=>p.n===a[0])-TEAM.findIndex(p=>p.n===b[0]));
     return `<tr class="${g.iss.level}"><td><b>${fmtRange(g.start,g.end)}</b><small>${g.n===0.5?'medio día':fN(g.n)+' '+(g.n===1?'día hábil':'días hábiles')}</small></td>
     <td>${ppl.map(([n,s])=>`<span style="white-space:nowrap"><i class="dot${s==='pending'?' p':''}" style="background:${color(n)};border-color:${color(n)};vertical-align:-1px;margin-right:4px"></i>${esc(n)}${s==='pending'?' <small style="display:inline">(pend.)</small>':''}</span>`).join(', ')}</td>
-    <td>${g.iss.empty.length?g.iss.empty.map(a=>{const rs=[...new Set(active().filter(r=>P[r.person]?.a===a&&r.start<=g.end&&r.end>=g.start&&r.backup).map(r=>r.backup))];return `<b style="color:var(--red)">${esc(a)}</b>${a!=='CSM'?`<small>Responsable: ${rs.length?esc(rs.join(', ')):'sin definir'}</small>`:''}`}).join(''):'<span class="mute">—</span>'}</td>
+    <td>${g.iss.empty.length?g.iss.empty.map(a=>{const rs=[...new Set(active().filter(r=>P[r.person]?.a===a&&r.start<=g.end&&r.end>=g.start&&r.backup).map(r=>r.backup))];return `<div style="margin-bottom:8px"><b style="color:var(--red);display:block">${esc(a)}</b><small>Responsable: ${rs.length?esc(rs.join(', ')):'sin definir'}</small></div>`}).join(''):'<span class="mute">—</span>'}</td>
     <td>${g.iss.single.length?g.iss.single.map(x=>`${esc(x.a)}: <b>${esc(x.who)}</b>`).join('<br>'):'<span class="mute">—</span>'}</td>
     <td><span style="display:flex;flex-wrap:wrap;gap:4px">${g.iss.tags.map(t=>chip(t,lab[t])).join('')}</span></td></tr>`}).join('')}</tbody></table>`;
 }
