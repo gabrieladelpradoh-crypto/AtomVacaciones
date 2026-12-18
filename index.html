@@ -206,7 +206,7 @@ footer b{color:var(--ink);font-weight:600}
 </div></section>
 <footer><div class="wrap"><h3 style="font-size:17px;margin-bottom:8px;color:var(--ink)">Cómo leer la gráfica</h3><ul>
 <li><b>Aprobaciones:</b> CSM pide aprobación de Cris; Líder, Implementaciones, Onboarding y Soporte solo notifican.</li>
-<li><b>Colores de la gráfica:</b> verde = aprobado · amarillo rayado = pendiente · morado = revisada (no aprobada) · azul = notificado · naranja = feriado en el país de esa persona. La gráfica muestra solo de lunes a viernes; la línea más gruesa marca el inicio de cada semana.</li>
+<li><b>Colores de la gráfica:</b> verde = aprobado · amarillo rayado = pendiente · morado = revisada · azul = notificado · naranja = feriado en el país de esa persona. La gráfica muestra solo de lunes a viernes; la línea más gruesa marca el inicio de cada semana.</li>
 <li><b>Punto rojo sobre el día:</b> un área se queda sin nadie. <b>Punto amarillo:</b> en CSM solo queda una persona.</li>
 <li><b>Feriados por país:</b> <span id="flags"></span>. Pasa el cursor sobre un día naranja para ver de quién es el feriado. Estos feriados se tomaron de calendarios publicados en internet; si falta alguno o alguno no aplica en Atom, escríbele directamente a Gaby Cid y se corrige.</li>
 <li><b>Días hábiles:</b> lunes a viernes, sin contar los feriados del país de cada persona. El 24 y el 31 de diciembre Atom da medio día a toda la empresa, así que si los pides cuentan como medio día.</li>
@@ -365,7 +365,7 @@ function renderCal(){
   }
   $('cal').innerHTML=h+'</tbody>';
   $('hlist').innerHTML='';
-  $('legend').innerHTML='<h3>Qué significa cada color</h3>'+[['#1f9d55','Aprobado','Cris aprobó estos días.'],['repeating-linear-gradient(45deg,#f2b01e 0 4px,#f9d77e 4px 8px)','Pendiente','La solicitud espera la aprobación de Cris.'],['#a68fd6','Revisada','Cris no la aprobó; la persona debe hablar con él por Slack.'],['#2e86de','Notificado','Áreas que solo avisan (Líder, Implementaciones, Onboarding, Soporte).'],['#ffc9a3','Feriado','Día feriado en el país de esa persona; pasa el cursor para ver cuál.'],['linear-gradient(135deg,#1f9d55 50%,transparent 50%)','Medio cuadro','24 y 31 de diciembre: medio día para toda la empresa.']].map(([c,t,d])=>`<div class="lg"><i style="background:${c}"></i><span><b>${t}</b> · ${d}</span></div>`).join('');
+  $('legend').innerHTML='<h3>Qué significa cada color</h3>'+[['#1f9d55','Aprobado','Cris aprobó estos días.'],['repeating-linear-gradient(45deg,#f2b01e 0 4px,#f9d77e 4px 8px)','Pendiente','La solicitud espera la aprobación de Cris.'],['#a68fd6','Revisada','Para más detalle, consulta con Cris.'],['#2e86de','Notificado','Áreas que solo avisan (Líder, Implementaciones, Onboarding, Soporte).'],['#ffc9a3','Feriado','Día feriado en el país de esa persona; pasa el cursor para ver cuál.'],['linear-gradient(135deg,#1f9d55 50%,transparent 50%)','Medio cuadro','24 y 31 de diciembre: medio día para toda la empresa.']].map(([c,t,d])=>`<div class="lg"><i style="background:${c}"></i><span><b>${t}</b> · ${d}</span></div>`).join('');
 }
 
 function renderForm(){
